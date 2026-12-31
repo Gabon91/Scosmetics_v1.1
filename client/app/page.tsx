@@ -22,7 +22,7 @@ export default async function Home() {
       <main id="main-content" tabIndex={-1}>
         <HeroSection content={site.content} />
         <AboutSection content={site.content} />
-        <TreatmentsSection treatments={treatments} />
+        <TreatmentsSection treatments={treatments} content={site.content} />
         <EquipmentSection content={site.content} equipment={site.equipment} />
         <TeamSection team={site.team} />
         <ContactSection content={site.content} />

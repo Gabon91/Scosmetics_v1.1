@@ -1,11 +1,11 @@
 "use client";
 
 import { type FormEvent, useCallback, useEffect, useState } from "react";
-import { api } from "./api";
+import { api, request } from "./api";
 import type { TeamMember } from "./types";
 import styles from "@/app/page.module.css";
 
-type TeamForm = Omit<TeamMember, "id">;
+type TeamForm = Omit<TeamMember, "id" | "pinned_order">;
 const blank: TeamForm = {
   name: "", title: "", description: "", image_url: "",
   featured: false, display_order: 0, active: true,
@@ -16,6 +16,7 @@ export function TeamPanel({ onMessage }: { onMessage: (message: string) => void 
   const [form, setForm] = useState<TeamForm>(blank);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const editingPinned = people.some((person) => person.id === editingId && person.pinned_order !== null);
 
   const load = useCallback(async () => setPeople(await api<TeamMember[]>("/cms/team")), []);
   useEffect(() => {
@@ -48,15 +49,36 @@ export function TeamPanel({ onMessage }: { onMessage: (message: string) => void 
     finally { setBusy(false); }
   }
 
+  async function remove(person: TeamMember) {
+    if (!window.confirm(`למחוק לצמיתות את הכרטיס של ״${person.name}״? להסתרה זמנית אפשר להשתמש בארכיון.`)) return;
+    setBusy(true);
+    try {
+      await request(`/cms/team/${person.id}/permanent`, { method: "DELETE" });
+      setPeople((current) => current.filter((item) => item.id !== person.id));
+      if (editingId === person.id) {
+        setEditingId(null);
+        setForm(blank);
+      }
+      onMessage("כרטיס המטפלת נמחק.");
+    } catch (error) {
+      onMessage(error instanceof Error ? error.message : "מחיקת הכרטיס נכשלה.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return <div className={styles.cmsGrid}>
     <section className={styles.panel}>
       <h2>מטפלות המוצגות באתר</h2>
-      <p>אפשר להציג כמה פרופילים מודגשים בראש אזור הצוות, לפי סדר ההופעה.</p>
+      <p>הפרופילים של סיגל ושיראל קבועים בראש הרשימה. אחריהם מופיעים שאר הכרטיסים.</p>
       <div className={styles.cmsList}>{people.map((person) => <article className={styles.cmsItem} key={person.id}>
-        <div><strong>{person.name}</strong><span>{person.title}{person.featured ? " · פרופיל מודגש" : ""}{!person.active ? " · בארכיון" : ""}</span></div>
+        <div><strong>{person.name}</strong><span>{person.title}{person.pinned_order !== null ? " · פרופיל קבוע" : person.featured ? " · פרופיל מודגש" : ""}{!person.active ? " · בארכיון" : ""}</span></div>
         <div className={styles.actions}>
           <button disabled={busy} onClick={() => { setEditingId(person.id); setForm({ name: person.name, title: person.title, description: person.description, image_url: person.image_url, featured: person.featured, display_order: person.display_order, active: person.active }); }}>עריכה</button>
-          <button disabled={busy} onClick={() => void toggle(person)}>{person.active ? "ארכיון" : "החזרה"}</button>
+          {person.pinned_order === null && <>
+            <button type="button" disabled={busy} onClick={() => void toggle(person)}>{person.active ? "ארכיון" : "החזרה"}</button>
+            <button type="button" disabled={busy} onClick={() => void remove(person)}>מחיקה</button>
+          </>}
         </div>
       </article>)}</div>
     </section>
@@ -68,8 +90,10 @@ export function TeamPanel({ onMessage }: { onMessage: (message: string) => void 
         <label className={styles.wide}>כותרת מקצועית<input required minLength={2} value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} /></label>
         <label className={styles.wide}>תיאור<textarea required minLength={2} maxLength={4000} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} /></label>
         <label className={styles.wide}>נתיב תמונה<input placeholder="/images/name.png" value={form.image_url} onChange={(event) => setForm({ ...form, image_url: event.target.value })} /></label>
-        <label>סדר הופעה<input type="number" min={0} value={form.display_order} onChange={(event) => setForm({ ...form, display_order: Number(event.target.value) })} /></label>
-        <label className={styles.checkLabel}><input type="checkbox" checked={form.featured} onChange={(event) => setForm({ ...form, featured: event.target.checked })} />פרופיל מודגש בראש אזור הצוות</label>
+        {!editingPinned && <>
+          <label>סדר הופעה<input type="number" min={0} value={form.display_order} onChange={(event) => setForm({ ...form, display_order: Number(event.target.value) })} /></label>
+          <label className={styles.checkLabel}><input type="checkbox" checked={form.featured} onChange={(event) => setForm({ ...form, featured: event.target.checked })} />פרופיל מודגש בראש אזור הצוות</label>
+        </>}
         <div className={styles.formActions}><button className={styles.primaryButton} disabled={busy} type="submit">{editingId ? "שמירת שינויים" : "הוספת מטפלת"}</button>{editingId && <button className={styles.secondaryButton} type="button" onClick={() => { setEditingId(null); setForm(blank); }}>ביטול עריכה</button>}</div>
       </form>
     </section>

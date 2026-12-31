@@ -154,6 +154,8 @@ DEFAULT_SITE_CONTENT = {
     "hero_video_url": "",
     "about_title": "יופי בריא מתחיל בהבנה עמוקה של העור.",
     "about_body": "ב־S Cosmetics אנחנו משלבות ניסיון מקצועי, מכשור מתקדם וחומרים פעילים כדי ליצור תוכנית טיפול מדויקת — בלי קיצורי דרך ובלי הבטחות גנריות.",
+    "treatments_title": "הטיפול הנכון בזמן הנכון",
+    "treatments_description": "תוכנית הטיפול מותאמת עבורך אישית, לאחר אבחון והיכרות עם הצרכים שלך.",
     "equipment_title": "טכנולוגיה שמותאמת לטיפול שלך.",
     "equipment_intro": "אנחנו בוחרות את המכשור לפי מטרת הטיפול וצרכי העור, עם תשומת לב לפרטים הקטנים.",
     "materials_title": "חומרים שנבחרים בקפידה.",
@@ -199,12 +201,12 @@ SEED_TEAM_MEMBERS = (
     {
         "name": "סיגל לוי", "title": "מייסדת מכון היופי S.Cosmetics",
         "description": "סיגל הקימה את המכון מתוך אהבה לעולם הטיפוח והאסתטיקה ומתוך אמונה שטיפול מקצועי מתחיל בהקשבה. היא משלבת יחס אישי, ניסיון והתאמה לצרכים הייחודיים של כל מטופלת.",
-        "image_url": "/images/Sigal_Levi.png", "featured": True, "display_order": 0,
+        "image_url": "/images/Sigal_Levi.png", "featured": True, "display_order": 0, "pinned_order": 1,
     },
     {
         "name": "שיראל לוי", "title": "קוסמטקאית פרה-רפואית",
         "description": "שיראל עוסקת בתחום היופי 5 שנים, מתוך תשוקה לטיפוח ואסתטיקה. היא מתמחה בכלל טיפולי היופי, הסרות שיער בכל חלקי הגוף וטיפולי פנים.",
-        "image_url": "/images/Shirel_Levi.png", "featured": True, "display_order": 1,
+        "image_url": "/images/Shirel_Levi.png", "featured": True, "display_order": 1, "pinned_order": 2,
     },
     {
         "name": "מטפלת1", "title": "קוסמטיקאית פרה-רפואית",

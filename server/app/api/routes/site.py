@@ -35,6 +35,6 @@ def public_equipment(session: DatabaseSession) -> list[EquipmentRead]:
 def public_team(session: DatabaseSession) -> list[TeamMemberRead]:
     people = session.scalars(
         select(TeamMember).where(TeamMember.active.is_(True))
-        .order_by(TeamMember.display_order, TeamMember.id)
+        .order_by(TeamMember.pinned_order.is_(None), TeamMember.pinned_order, TeamMember.display_order, TeamMember.id)
     ).all()
     return [TeamMemberRead.model_validate(person) for person in people]

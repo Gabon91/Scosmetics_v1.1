@@ -11,6 +11,8 @@ const fields: { key: string; label: string; multiline?: boolean; type?: "url" }[
   { key: "hero_video_url", label: "קישור לסרטון התדמית בדף הבית (YouTube)", type: "url" },
   { key: "about_title", label: "כותרת אודות" },
   { key: "about_body", label: "תיאור אודות", multiline: true },
+  { key: "treatments_title", label: "כותרת טיפולים" },
+  { key: "treatments_description", label: "תיאור טיפולים", multiline: true },
   { key: "equipment_title", label: "כותרת מכשור" },
   { key: "equipment_intro", label: "תיאור מכשור", multiline: true },
   { key: "materials_title", label: "כותרת חומרים" },

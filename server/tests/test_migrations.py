@@ -36,15 +36,17 @@ def test_migrations_create_expected_schema_and_can_downgrade() -> None:
             ))
 
         command.upgrade(alembic_config, "head")
+        team = Table("team_members", MetaData(), autoload_with=engine)
         with engine.connect() as connection:
             profiles = connection.execute(
-                select(team.c.name, team.c.description, team.c.image_url)
+                select(team.c.name, team.c.description, team.c.image_url, team.c.pinned_order)
                 .where(team.c.featured.is_(True))
                 .order_by(team.c.display_order)
             ).all()
         assert [profile.name for profile in profiles] == ["סיגל לוי", "שיראל לוי"]
         assert profiles[0].description == "תיאור קיים"
         assert profiles[1].image_url == "/images/Shirel_Levi.png"
+        assert [profile.pinned_order for profile in profiles] == [1, 2]
 
         inspector = inspect(engine)
 

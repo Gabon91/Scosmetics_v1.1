@@ -42,5 +42,6 @@ class TeamMember(Base):
     description: Mapped[str] = mapped_column(Text)
     image_url: Mapped[str] = mapped_column(String(500), default="")
     featured: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    pinned_order: Mapped[int | None] = mapped_column(Integer, unique=True, index=True)
     display_order: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())

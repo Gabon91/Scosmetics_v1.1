@@ -130,7 +130,44 @@ def test_admin_can_create_and_edit_treatment_without_price(cms_context) -> None:
     assert "price" not in updated.json()
 
 
-def test_contact_fields_are_public_and_admin_editable(cms_context) -> None:
+def test_team_deletion_protects_pinned_profiles(cms_context) -> None:
+    client, context = cms_context
+    login = client.post(
+        "/api/v1/auth/login",
+        json={"email": context["admin_email"], "password": PASSWORD},
+    )
+    assert login.status_code == 200
+    headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+    team_path = "/api/v1/cms/team"
+    created = client.post(team_path, headers=headers, json={
+        "name": "Temporary profile",
+        "title": "Test therapist",
+        "description": "Test biography",
+        "featured": True,
+        "display_order": 0,
+    })
+    assert created.status_code == 201
+    assert created.json()["pinned_order"] is None
+    temporary_id = created.json()["id"]
+
+    for path, options in ((team_path, {"headers": headers}), ("/api/v1/site/team", {})):
+        people = client.get(path, **options).json()
+        assert [person["name"] for person in people[:2]] == ["סיגל לוי", "שיראל לוי"]
+
+    for person in client.get(team_path, headers=headers).json()[:2]:
+        path = f"{team_path}/{person['id']}"
+        assert client.delete(f"{path}/permanent", headers=headers).status_code == 409
+        assert client.delete(path, headers=headers).status_code == 409
+        for change in ({"active": False}, {"featured": False}):
+            assert client.patch(path, headers=headers, json=change).status_code == 409
+
+    path = f"{team_path}/{temporary_id}"
+    assert client.delete(path, headers=headers).json()["active"] is False
+    assert client.delete(f"{path}/permanent", headers=headers).status_code == 204
+    assert client.patch(path, headers=headers, json={"active": True}).status_code == 404
+
+
+def test_treatment_and_contact_content_is_public_and_admin_editable(cms_context) -> None:
     client, context = cms_context
     login = client.post(
         "/api/v1/auth/login",
@@ -138,6 +175,8 @@ def test_contact_fields_are_public_and_admin_editable(cms_context) -> None:
     )
     headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
     values = {
+        "treatments_title": "כותרת טיפולים מעודכנת",
+        "treatments_description": "תיאור טיפולים מעודכן",
         "contact_phone": "050-1234567",
         "whatsapp_number": "972501234567",
         "business_address": "כתובת לדוגמה",

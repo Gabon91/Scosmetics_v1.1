@@ -32,6 +32,7 @@ export type TeamMember = {
   description: string;
   image_url: string;
   featured: boolean;
+  pinned_order: number | null;
   display_order: number;
   active: boolean;
 };

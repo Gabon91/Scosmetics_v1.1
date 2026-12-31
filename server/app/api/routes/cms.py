@@ -240,7 +240,9 @@ def archive_equipment(
 @router.get("/team", response_model=list[TeamMemberRead])
 def all_team(_: Administrator, session: DatabaseSession) -> list[TeamMemberRead]:
     people = session.scalars(
-        select(TeamMember).order_by(TeamMember.display_order, TeamMember.id)
+        select(TeamMember).order_by(
+            TeamMember.pinned_order.is_(None), TeamMember.pinned_order, TeamMember.display_order, TeamMember.id
+        )
     ).all()
     return [TeamMemberRead.model_validate(person) for person in people]
 
@@ -267,6 +269,8 @@ def update_team_member(
     item = session.get(TeamMember, member_id)
     if item is None:
         raise HTTPException(404, "Team member not found")
+    if item.pinned_order is not None and (data.active is False or data.featured is False):
+        raise HTTPException(409, "הפרופיל הזה קבוע בראש אזור הצוות.")
     apply_fields(item, data)
     session.commit()
     return TeamMemberRead.model_validate(item)
@@ -281,6 +285,27 @@ def archive_team_member(
     item = session.get(TeamMember, member_id)
     if item is None:
         raise HTTPException(404, "Team member not found")
+    if item.pinned_order is not None:
+        raise HTTPException(409, "אי אפשר להעביר פרופיל קבוע לארכיון.")
     item.active = False
     session.commit()
     return TeamMemberRead.model_validate(item)
+
+
+@router.delete(
+    "/team/{member_id}/permanent",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Permanently delete a team card",
+)
+def delete_team_member(
+    member_id: int,
+    _: Administrator,
+    session: DatabaseSession,
+) -> None:
+    item = session.get(TeamMember, member_id)
+    if item is None:
+        raise HTTPException(404, "Team member not found")
+    if item.pinned_order is not None:
+        raise HTTPException(409, "אי אפשר למחוק פרופיל קבוע.")
+    session.delete(item)
+    session.commit()

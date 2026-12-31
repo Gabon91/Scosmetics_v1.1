@@ -470,7 +470,7 @@
 .equipmentSection {
   width: min(100% - 48px, 1180px);
   margin: 0 auto;
-  padding: clamp(24px, 3vw, 44px) 0 130px;
+  padding: clamp(24px, 3vw, 44px) 0 clamp(24px, 3vw, 44px);
   text-align: center;
 }
 .equipmentIntro { max-width: 720px; margin: 20px auto 0; color: var(--ink-soft); font-size: 17px; line-height: 1.8; }
@@ -545,7 +545,7 @@
 .team {
   width: min(100% - 48px, 1180px);
   margin: 0 auto;
-  padding: 130px 0;
+  padding: clamp(24px, 3vw, 44px) 0;
   text-align: center;
 }
 
@@ -718,11 +718,10 @@
 
 .contact {
   display: flex;
-  min-height: 520px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 90px 24px;
+  padding: clamp(24px, 3vw, 44px) 24px 90px;
   background: var(--pink-light);
   color: var(--ink);
   text-align: center;
@@ -943,7 +942,11 @@
   }
 
   .equipmentSection {
-    padding-top: 24px;
+    padding-block: 24px;
+  }
+
+  .team {
+    padding-block: 24px;
   }
 
   .about {
@@ -1055,8 +1058,7 @@
   }
 
   .contact {
-    min-height: 0;
-    padding: 76px 18px;
+    padding: 24px 18px 76px;
   }
 
   .contactDetails {

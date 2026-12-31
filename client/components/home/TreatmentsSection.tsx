@@ -4,6 +4,7 @@ import styles from "@/app/page.module.css";
 
 type TreatmentsSectionProps = {
   treatments: Treatment[];
+  content: Record<string, string>;
 };
 
 const treatmentImages: Record<string, string> = {
@@ -12,15 +13,15 @@ const treatmentImages: Record<string, string> = {
   "הסרת שיער בלייזר": "/images/Hair_Removal.png",
 };
 
-export function TreatmentsSection({ treatments }: TreatmentsSectionProps) {
+export function TreatmentsSection({ treatments, content }: TreatmentsSectionProps) {
   return (
     <section className={styles.treatmentsSection} id="treatments">
       <div className={styles.sectionHeading}>
         <div>
           <span className={styles.sectionNumber}>טיפולים נבחרים</span>
-          <h2>הטיפול הנכון, בזמן הנכון.</h2>
+          <h2>{content.treatments_title ?? "הטיפול הנכון בזמן הנכון"}</h2>
         </div>
-        <p>תוכנית הטיפול מותאמת עבורך אישית, לאחר אבחון והיכרות עם הצרכים שלך.</p>
+        <p>{content.treatments_description ?? "תוכנית הטיפול מותאמת עבורך אישית, לאחר אבחון והיכרות עם הצרכים שלך."}</p>
       </div>
 
       <div className={styles.treatmentGrid}>

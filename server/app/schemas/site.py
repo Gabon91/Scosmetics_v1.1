@@ -77,4 +77,5 @@ class TeamMemberPatch(BaseModel):
 
 class TeamMemberRead(TeamMemberInput):
     id: int
+    pinned_order: int | None
     model_config = ConfigDict(from_attributes=True)
