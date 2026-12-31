@@ -10,7 +10,6 @@ class Settings(BaseSettings):
     environment: str = "development"
 
     database_url: str = "sqlite:///./scosmetics.db"
-    business_timezone: str = "Asia/Jerusalem"
 
     jwt_secret_key: SecretStr = SecretStr(
         "development-only-change-me-at-least-32-bytes"

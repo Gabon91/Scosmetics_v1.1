@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import styles from "./SiteHeader.module.css";
 
-export function SiteHeader({ appointmentHref }: { appointmentHref: string }) {
+export function SiteHeader({ contactLink }: { contactLink: string }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -48,7 +48,7 @@ export function SiteHeader({ appointmentHref }: { appointmentHref: string }) {
       </nav>
 
       <div className={styles.headerActions}>
-        <a className={styles.headerCta} href={appointmentHref} target={appointmentHref.startsWith("http") ? "_blank" : undefined} rel={appointmentHref.startsWith("http") ? "noreferrer" : undefined}>
+        <a className={styles.headerCta} href={contactLink} target={contactLink.startsWith("http") ? "_blank" : undefined} rel={contactLink.startsWith("http") ? "noreferrer" : undefined}>
           <span className={styles.ctaFull}>יצירת קשר</span>
           <span className={styles.ctaShort}>קשר</span>
         </a>

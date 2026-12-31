@@ -5,7 +5,7 @@ const defaultHeroVideoId = "vYOhK3kYq9U";
 const youtubeWatchPrefix = "https://www.youtube.com/watch?v=";
 
 export function HeroSection({ content }: { content: Record<string, string> }) {
-  const appointmentHref = contactHref(content);
+  const contactLink = contactHref(content);
   const savedVideoUrl = content.hero_video_url ?? "";
   // The CMS returns valid YouTube video links in the canonical watch format.
   const savedVideoId = savedVideoUrl.startsWith(youtubeWatchPrefix)
@@ -21,7 +21,7 @@ export function HeroSection({ content }: { content: Record<string, string> }) {
         </h1>
         <p>{content.hero_description ?? "קליניקה לקוסמטיקה פרה-רפואית המתמחה בטיפולי פנים, אנטי אייג׳ינג ולייזר — עם אבחון אישי, טכנולוגיה מתקדמת וליווי מקצועי."}</p>
         <div className={styles.heroActions}>
-          <a className={styles.primaryButton} href={appointmentHref} target={appointmentHref.startsWith("http") ? "_blank" : undefined} rel={appointmentHref.startsWith("http") ? "noreferrer" : undefined}>
+          <a className={styles.primaryButton} href={contactLink} target={contactLink.startsWith("http") ? "_blank" : undefined} rel={contactLink.startsWith("http") ? "noreferrer" : undefined}>
             יצירת קשר לתיאום
             <span aria-hidden="true">←</span>
           </a>

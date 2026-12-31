@@ -1,45 +1,9 @@
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Literal
 
-from pydantic import (
-    BaseModel,
-    ConfigDict,
-    EmailStr,
-    Field,
-    StringConstraints,
-    model_validator,
-)
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 from app.models.user import UserRole
-
-Name = Annotated[
-    str,
-    StringConstraints(strip_whitespace=True, min_length=2, max_length=80),
-]
-Phone = Annotated[
-    str,
-    StringConstraints(
-        strip_whitespace=True,
-        min_length=7,
-        max_length=30,
-        pattern=r"^[0-9+()\-\s]+$",
-    ),
-]
-
-
-class UserRegistrationRequest(BaseModel):
-    first_name: Name
-    last_name: Name
-    email: EmailStr
-    phone: Phone
-    password: str = Field(min_length=8, max_length=128)
-    password_confirmation: str = Field(min_length=8, max_length=128)
-
-    @model_validator(mode="after")
-    def validate_matching_passwords(self) -> "UserRegistrationRequest":
-        if self.password != self.password_confirmation:
-            raise ValueError("Passwords do not match")
-        return self
 
 
 class UserLoginRequest(BaseModel):
@@ -72,14 +36,3 @@ class UserRead(BaseModel):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
-
-
-class CustomerProfilePatch(BaseModel):
-    first_name: Name | None = None
-    last_name: Name | None = None
-    email: EmailStr | None = None
-    phone: Phone | None = None
-
-
-class CustomerAdminPatch(CustomerProfilePatch):
-    active: bool | None = None

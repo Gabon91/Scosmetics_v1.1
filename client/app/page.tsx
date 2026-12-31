@@ -13,12 +13,12 @@ import styles from "./page.module.css";
 
 export default async function Home() {
   const [treatments, site] = await Promise.all([getTreatments(), getSiteData()]);
-  const appointmentHref = contactHref(site.content);
+  const contactLink = contactHref(site.content);
 
   return (
     <>
       <a className={styles.skipLink} href="#main-content">דילוג לתוכן הראשי</a>
-      <SiteHeader appointmentHref={appointmentHref} />
+      <SiteHeader contactLink={contactLink} />
       <main id="main-content" tabIndex={-1}>
         <HeroSection content={site.content} />
         <AboutSection content={site.content} />

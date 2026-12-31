@@ -2,7 +2,7 @@ import styles from "@/app/page.module.css";
 import { contactHref, safeExternalUrl } from "@/app/lib/contact";
 
 export function ContactSection({ content }: { content: Record<string, string> }) {
-  const appointmentHref = contactHref(content);
+  const contactLink = contactHref(content);
   const phone = content.contact_phone?.trim();
   const address = content.business_address?.trim();
   const instagram = content.instagram_url?.trim()
@@ -14,8 +14,8 @@ export function ContactSection({ content }: { content: Record<string, string> })
       <span className={styles.sectionNumber}>מתחילות מכאן</span>
       <h2>{content.contact_title ?? "בואי נכיר את העור שלך."}</h2>
       <p>{content.contact_body ?? "ספרי לנו איזה טיפול מעניין אותך ונחזור אלייך לתיאום אישי."}</p>
-      <a className={styles.lightButton} href={appointmentHref} target={appointmentHref.startsWith("http") ? "_blank" : undefined} rel={appointmentHref.startsWith("http") ? "noreferrer" : undefined}>
-        {appointmentHref.startsWith("http") ? "שליחת הודעה ב־WhatsApp" : appointmentHref.startsWith("tel:") ? "התקשרות לקליניקה" : "פרטי יצירת קשר"}
+      <a className={styles.lightButton} href={contactLink} target={contactLink.startsWith("http") ? "_blank" : undefined} rel={contactLink.startsWith("http") ? "noreferrer" : undefined}>
+        {contactLink.startsWith("http") ? "שליחת הודעה ב־WhatsApp" : contactLink.startsWith("tel:") ? "התקשרות לקליניקה" : "פרטי יצירת קשר"}
         <span aria-hidden="true">←</span>
       </a>
       <div className={styles.contactDetails}>
