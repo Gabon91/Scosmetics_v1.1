@@ -30,8 +30,25 @@ const therapists = [
   },
 ] as const;
 
+const fallbackFeaturedProfiles = [
+  {
+    id: -1,
+    name: "סיגל לוי",
+    title: "מייסדת מכון היופי S.Cosmetics",
+    description: "סיגל הקימה את המכון מתוך אהבה לעולם הטיפוח והאסתטיקה ומתוך אמונה שטיפול מקצועי מתחיל בהקשבה. היא משלבת יחס אישי, ניסיון והתאמה לצרכים הייחודיים של כל מטופלת.",
+    image_url: "/images/Sigal_Levi.png",
+  },
+  {
+    id: -2,
+    name: "שיראל לוי",
+    title: "קוסמטקאית פרה-רפואית",
+    description: "שיראל עוסקת בתחום היופי 5 שנים, מתוך תשוקה לטיפוח ואסתטיקה. היא מתמחה בכלל טיפולי היופי, הסרות שיער בכל חלקי הגוף וטיפולי פנים.",
+    image_url: "/images/Shirel_Levi.png",
+  },
+];
+
 export function TeamSection({ team }: { team: TeamMember[] | null }) {
-  const founder = team?.find((member) => member.featured);
+  const featuredProfiles = team?.filter((member) => member.featured) ?? fallbackFeaturedProfiles;
   const cards = team === null
     ? therapists.map((member) => ({ ...member, imageSrc: "/images/logo-scosmetics.png" }))
     : team.filter((member) => !member.featured).map((member) => ({
@@ -48,21 +65,27 @@ export function TeamSection({ team }: { team: TeamMember[] | null }) {
         <h2>הצוות שמלווה אותך בדרך לעור בריא ומטופח.</h2>
       </div>
 
-      {(team === null || founder) && <article className={styles.founderProfile}>
-        <Image
-          className={styles.founderImage}
-          src={founder?.image_url || "/images/Sigal_Levi.png"}
-          alt={founder ? `תמונה של ${founder.name}` : "סיגל לוי, מייסדת מכון היופי S.Cosmetics"}
-          width={1080}
-          height={1080}
-          sizes="(max-width: 600px) calc(100vw - 40px), 560px"
-        />
-        <div className={styles.founderContent}>
-          <h3>{founder?.name ?? "סיגל לוי"}</h3>
-          <strong>{founder?.title ?? "מייסדת מכון היופי S.Cosmetics"}</strong>
-          <p>{founder?.description ?? "סיגל הקימה את המכון מתוך אהבה לעולם הטיפוח והאסתטיקה ומתוך אמונה שטיפול מקצועי מתחיל בהקשבה. היא משלבת יחס אישי, ניסיון והתאמה לצרכים הייחודיים של כל מטופלת."}</p>
-        </div>
-      </article>}
+      {featuredProfiles.map((profile, index) => (
+        <article
+          key={profile.id}
+          className={styles.founderProfile}
+          data-reversed={index % 2 === 1 || undefined}
+        >
+          <Image
+            className={styles.founderImage}
+            src={profile.image_url || "/images/logo-scosmetics.png"}
+            alt={`תמונה של ${profile.name}`}
+            width={1080}
+            height={1080}
+            sizes="(max-width: 600px) calc(100vw - 40px), 560px"
+          />
+          <div className={styles.founderContent}>
+            <h3>{profile.name}</h3>
+            <strong>{profile.title}</strong>
+            <p>{profile.description}</p>
+          </div>
+        </article>
+      ))}
 
       <div className={styles.teamGrid}>
         {cards.map((therapist) => (

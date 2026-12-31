@@ -18,7 +18,6 @@ SEED_TREATMENTS = (
         "category": "טיפולי פנים",
         "description": "ניקוי עמוק, הזנה ולחות למראה רענן ואחיד.",
         "duration_minutes": 60,
-        "price": Decimal("420.00"),
         "accent": "sage",
     },
     {
@@ -26,7 +25,6 @@ SEED_TREATMENTS = (
         "category": "אנטי אייג׳ינג",
         "description": "פרוטוקול מותאם לחידוש העור, מיצוק ושיפור המרקם.",
         "duration_minutes": 75,
-        "price": Decimal("590.00"),
         "accent": "sand",
     },
     {
@@ -34,7 +32,6 @@ SEED_TREATMENTS = (
         "category": "טיפולי לייזר",
         "description": "טיפול ממוקד בטכנולוגיה מתקדמת ובתוכנית אישית.",
         "duration_minutes": 45,
-        "price": Decimal("280.00"),
         "accent": "rose",
     },
 )
@@ -151,10 +148,10 @@ def seed_packages(session: Session) -> None:
 
 
 DEFAULT_SITE_CONTENT = {
-    "hero_eyebrow": "מדע, דיוק וטיפוח שנפגשים במקום אחד",
-    "hero_title_first": "להרגיש טוב בעור שלך,",
-    "hero_title_second": " בכל שלב בדרך.",
+    "hero_title_first": "מדע, טכנולוגיה וטיפוח נפגשים",
+    "hero_title_second": "במקום אחד",
     "hero_description": "קליניקה לקוסמטיקה פרה-רפואית המתמחה בטיפולי פנים, אנטי אייג׳ינג ולייזר — עם אבחון אישי, טכנולוגיה מתקדמת וליווי מקצועי.",
+    "hero_video_url": "",
     "about_title": "יופי בריא מתחיל בהבנה עמוקה של העור.",
     "about_body": "ב־S Cosmetics אנחנו משלבות ניסיון מקצועי, מכשור מתקדם וחומרים פעילים כדי ליצור תוכנית טיפול מדויקת — בלי קיצורי דרך ובלי הבטחות גנריות.",
     "equipment_title": "טכנולוגיה שמותאמת לטיפול שלך.",
@@ -162,7 +159,14 @@ DEFAULT_SITE_CONTENT = {
     "materials_title": "חומרים שנבחרים בקפידה.",
     "materials_body": "התאמת תכשירים וחומרים מקצועיים מתבצעת לאחר אבחון אישי ובהתאם לסוג העור ולמטרות הטיפול.",
     "contact_title": "בואי נכיר את העור שלך.",
-    "contact_body": "בחרי את הטיפול והיום שמתאימים לך — ונמצא יחד שעה פנויה.",
+    "contact_body": "ספרי לנו איזה טיפול מעניין אותך ונחזור אלייך לתיאום אישי.",
+    "contact_phone": "",
+    "whatsapp_number": "",
+    "business_address": "",
+    "instagram_url": "",
+    "tiktok_url": "",
+    "facebook_url": "",
+    "youtube_url": "",
     "opening_hours": "א׳–ה׳, 09:00–17:00",
 }
 
@@ -196,6 +200,11 @@ SEED_TEAM_MEMBERS = (
         "name": "סיגל לוי", "title": "מייסדת מכון היופי S.Cosmetics",
         "description": "סיגל הקימה את המכון מתוך אהבה לעולם הטיפוח והאסתטיקה ומתוך אמונה שטיפול מקצועי מתחיל בהקשבה. היא משלבת יחס אישי, ניסיון והתאמה לצרכים הייחודיים של כל מטופלת.",
         "image_url": "/images/Sigal_Levi.png", "featured": True, "display_order": 0,
+    },
+    {
+        "name": "שיראל לוי", "title": "קוסמטקאית פרה-רפואית",
+        "description": "שיראל עוסקת בתחום היופי 5 שנים, מתוך תשוקה לטיפוח ואסתטיקה. היא מתמחה בכלל טיפולי היופי, הסרות שיער בכל חלקי הגוף וטיפולי פנים.",
+        "image_url": "/images/Shirel_Levi.png", "featured": True, "display_order": 1,
     },
     {
         "name": "מטפלת1", "title": "קוסמטיקאית פרה-רפואית",

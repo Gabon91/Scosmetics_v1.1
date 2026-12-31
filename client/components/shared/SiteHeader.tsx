@@ -2,20 +2,33 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import styles from "./SiteHeader.module.css";
 
-type PortalTab = "book" | "packages" | "account";
+export function SiteHeader({ appointmentHref }: { appointmentHref: string }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
-type SiteHeaderProps =
-  | { variant?: "home"; activeTab?: never; onTabChange?: never }
-  | { variant: "portal"; activeTab: PortalTab; onTabChange: (tab: PortalTab) => void };
+  useEffect(() => {
+    if (!menuOpen) return;
 
-export function SiteHeader(props: SiteHeaderProps) {
-  const isPortal = props.variant === "portal";
+    function closeWithEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      menuButtonRef.current?.focus();
+    }
+
+    document.addEventListener("keydown", closeWithEscape);
+    return () => document.removeEventListener("keydown", closeWithEscape);
+  }, [menuOpen]);
+
+  function closeMenu() {
+    setMenuOpen(false);
+  }
 
   return (
-    <header className={`${styles.header} ${isPortal ? styles.portal : ""}`}>
-      <Link className={styles.brand} href={isPortal ? "/" : "/#top"} aria-label="S Cosmetics — דף הבית">
+    <header className={styles.header}>
+      <Link className={styles.brand} href="/#top" aria-label="S Cosmetics — דף הבית" onClick={closeMenu}>
         <Image
           className={styles.brandLogo}
           src="/images/logo-scosmetics.png"
@@ -26,24 +39,33 @@ export function SiteHeader(props: SiteHeaderProps) {
         />
       </Link>
 
-      {isPortal ? (
-        <nav className={styles.nav} aria-label="אזור לקוחות">
-          <button type="button" className={props.activeTab === "book" ? styles.active : ""} onClick={() => props.onTabChange("book")}>קביעת תור</button>
-          <button type="button" className={props.activeTab === "packages" ? styles.active : ""} onClick={() => props.onTabChange("packages")}>חבילות</button>
-          <button type="button" className={props.activeTab === "account" ? styles.active : ""} onClick={() => props.onTabChange("account")}>האזור האישי</button>
-        </nav>
-      ) : (
-        <nav className={styles.nav} aria-label="ניווט ראשי">
-          <Link href="/#about">אודות</Link>
-          <Link href="/#treatments">טיפולים</Link>
-          <Link href="/#team">המטפלות</Link>
-          <Link href="/#contact">יצירת קשר</Link>
-        </nav>
-      )}
+      <nav className={styles.nav} aria-label="ניווט ראשי" id="main-navigation" data-open={menuOpen}>
+        <Link href="/#about" onClick={closeMenu}>אודות</Link>
+        <Link href="/#treatments" onClick={closeMenu}>טיפולים</Link>
+        <Link href="/#equipment" onClick={closeMenu}>מכשור</Link>
+        <Link href="/#team" onClick={closeMenu}>המטפלות</Link>
+        <Link href="/#contact" onClick={closeMenu}>יצירת קשר</Link>
+      </nav>
 
-      <Link className={styles.headerCta} href={isPortal ? "/" : "/portal?tab=book"}>
-        {isPortal ? "לדף הבית ←" : "קביעת תור"}
-      </Link>
+      <div className={styles.headerActions}>
+        <a className={styles.headerCta} href={appointmentHref} target={appointmentHref.startsWith("http") ? "_blank" : undefined} rel={appointmentHref.startsWith("http") ? "noreferrer" : undefined}>
+          <span className={styles.ctaFull}>יצירת קשר</span>
+          <span className={styles.ctaShort}>קשר</span>
+        </a>
+        <button
+          ref={menuButtonRef}
+          className={styles.menuButton}
+          type="button"
+          aria-controls="main-navigation"
+          aria-expanded={menuOpen}
+          aria-label={menuOpen ? "סגירת תפריט הניווט" : "פתיחת תפריט הניווט"}
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+      </div>
     </header>
   );
 }

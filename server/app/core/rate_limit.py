@@ -1,37 +1,34 @@
-"""Small Redis-backed per-IP rate limiter for the API's exposed routes."""
+"""Bounded, per-process rate limiter for the API's exposed routes."""
 
 from collections.abc import Awaitable, Callable
-from hashlib import sha256
-from typing import Any
+from math import ceil
+from time import monotonic
 
 from fastapi import Request, Response
 from fastapi.responses import JSONResponse
-from redis.asyncio import Redis
-from redis.exceptions import RedisError
 
 from app.core.config import settings
 
 WINDOW_SECONDS = 60
-HIT_SCRIPT = """
-local count = redis.call('INCR', KEYS[1])
-if count == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end
-return { count, redis.call('TTL', KEYS[1]) }
-"""
+MAX_BUCKETS = 10_000
 
 
 class RateLimiter:
     def __init__(self) -> None:
-        self.redis = Redis.from_url(
-            settings.redis_url, decode_responses=True,
-            socket_connect_timeout=0.25, socket_timeout=0.25,
-        )
+        self.counts: dict[tuple[str, str], int] = {}
+        self.window_end = monotonic() + WINDOW_SECONDS
 
-    async def hit(self, key: str) -> tuple[int, int]:
-        result: Any = await self.redis.eval(HIT_SCRIPT, 1, key, WINDOW_SECONDS)
-        return int(result[0]), max(1, int(result[1]))
+    def check(self, key: tuple[str, str], maximum: int) -> int | None:
+        now = monotonic()
+        if now >= self.window_end:
+            self.counts.clear()
+            self.window_end = now + WINDOW_SECONDS
 
-    async def close(self) -> None:
-        await self.redis.aclose()
+        count = self.counts.get(key, 0)
+        if count >= maximum or (count == 0 and len(self.counts) >= MAX_BUCKETS):
+            return max(1, ceil(self.window_end - now))
+        self.counts[key] = count + 1
+        return None
 
 
 def policy(request: Request) -> tuple[str, int] | None:
@@ -40,13 +37,9 @@ def policy(request: Request) -> tuple[str, int] | None:
     path = request.url.path
     if path == f"{settings.api_v1_prefix}/auth/login" and request.method == "POST":
         return "login", 10
-    if path == f"{settings.api_v1_prefix}/auth/register" and request.method == "POST":
-        return "register", 10
-    if path == f"{settings.api_v1_prefix}/appointments" and request.method == "POST":
-        return "booking", 20
     if request.method == "GET" and (
         path.startswith(f"{settings.api_v1_prefix}/site/")
-        or path in {f"{settings.api_v1_prefix}/treatments", f"{settings.api_v1_prefix}/packages"}
+        or path == f"{settings.api_v1_prefix}/treatments"
     ):
         return "public", 100
     return None
@@ -62,13 +55,8 @@ async def rate_limit_middleware(
     category, maximum = selected
     # Do not trust user-supplied X-Forwarded-For without an explicitly trusted proxy.
     address = request.client.host if request.client else "unknown"
-    digest = sha256(address.encode("utf-8")).hexdigest()[:24]
-    try:
-        count, retry_after = await request.app.state.rate_limiter.hit(f"rate:{category}:{digest}")
-    except RedisError:
-        # Local development/tests keep working without Redis; booking itself fails closed.
-        return await call_next(request)
-    if count > maximum:
+    retry_after = request.app.state.rate_limiter.check((category, address), maximum)
+    if retry_after is not None:
         return JSONResponse(
             status_code=429,
             content={"detail": "Too many requests. Please try again shortly."},

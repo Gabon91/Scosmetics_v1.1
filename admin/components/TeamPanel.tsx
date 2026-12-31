@@ -51,9 +51,9 @@ export function TeamPanel({ onMessage }: { onMessage: (message: string) => void 
   return <div className={styles.cmsGrid}>
     <section className={styles.panel}>
       <h2>מטפלות המוצגות באתר</h2>
-      <p>כרטיסי הצוות כאן הם תוכן תצוגתי. הרשאות הזמנת תורים ושעות העבודה מנוהלות בנפרד בשרת.</p>
+      <p>אפשר להציג כמה פרופילים מודגשים בראש אזור הצוות, לפי סדר ההופעה.</p>
       <div className={styles.cmsList}>{people.map((person) => <article className={styles.cmsItem} key={person.id}>
-        <div><strong>{person.name}</strong><span>{person.title}{person.featured ? " · פרופיל ראשי" : ""}{!person.active ? " · בארכיון" : ""}</span></div>
+        <div><strong>{person.name}</strong><span>{person.title}{person.featured ? " · פרופיל מודגש" : ""}{!person.active ? " · בארכיון" : ""}</span></div>
         <div className={styles.actions}>
           <button disabled={busy} onClick={() => { setEditingId(person.id); setForm({ name: person.name, title: person.title, description: person.description, image_url: person.image_url, featured: person.featured, display_order: person.display_order, active: person.active }); }}>עריכה</button>
           <button disabled={busy} onClick={() => void toggle(person)}>{person.active ? "ארכיון" : "החזרה"}</button>
@@ -69,7 +69,7 @@ export function TeamPanel({ onMessage }: { onMessage: (message: string) => void 
         <label className={styles.wide}>תיאור<textarea required minLength={2} maxLength={4000} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} /></label>
         <label className={styles.wide}>נתיב תמונה<input placeholder="/images/name.png" value={form.image_url} onChange={(event) => setForm({ ...form, image_url: event.target.value })} /></label>
         <label>סדר הופעה<input type="number" min={0} value={form.display_order} onChange={(event) => setForm({ ...form, display_order: Number(event.target.value) })} /></label>
-        <label className={styles.checkLabel}><input type="checkbox" checked={form.featured} onChange={(event) => setForm({ ...form, featured: event.target.checked })} />פרופיל ראשי (אחד בלבד)</label>
+        <label className={styles.checkLabel}><input type="checkbox" checked={form.featured} onChange={(event) => setForm({ ...form, featured: event.target.checked })} />פרופיל מודגש בראש אזור הצוות</label>
         <div className={styles.formActions}><button className={styles.primaryButton} disabled={busy} type="submit">{editingId ? "שמירת שינויים" : "הוספת מטפלת"}</button>{editingId && <button className={styles.secondaryButton} type="button" onClick={() => { setEditingId(null); setForm(blank); }}>ביטול עריכה</button>}</div>
       </form>
     </section>

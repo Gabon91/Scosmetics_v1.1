@@ -11,6 +11,7 @@
 .primaryButton { border: 1px solid var(--pink-strong); background: var(--pink-strong); color: var(--ink); }
 .secondaryButton { border: 1px solid var(--gold); background: var(--white); color: var(--ink); }
 .primaryButton:hover, .secondaryButton:hover { background: var(--pink-powder); }
+.primaryButton:focus-visible, .secondaryButton:focus-visible, .nav button:focus-visible, .actions button:focus-visible, .userCard button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 .primaryButton:disabled, .secondaryButton:disabled { opacity: .6; cursor: wait; }
 .message { margin: 20px 0; padding: 14px 18px; border: 1px solid var(--pink-strong); border-radius: 12px; background: var(--white); line-height: 1.5; }
 
@@ -71,6 +72,7 @@
 .cmsForm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
 .cmsForm label { display: grid; align-content: start; gap: 7px; font-size: 14px; font-weight: 600; }
 .cmsForm input, .cmsForm textarea, .cmsForm select { width: 100%; min-height: 43px; border: 1px solid var(--line); border-radius: 9px; background: var(--white); padding: 9px 11px; }
+.cmsForm input:focus, .cmsForm textarea:focus, .cmsForm select:focus { outline: 2px solid var(--pink-strong); outline-offset: 2px; }
 .cmsForm textarea { min-height: 88px; resize: vertical; }
 .cmsForm .wide, .cmsForm fieldset, .formActions { grid-column: 1 / -1; }
 .cmsForm fieldset { border: 1px solid var(--line); border-radius: 9px; padding: 10px 13px; }
@@ -94,15 +96,44 @@
 }
 @media (max-width: 720px) {
   .shell { display: block; }
-  .sidebar { min-height: 0; position: static; padding: 16px; border-left: 0; border-bottom: 1px solid var(--line); }
+  .sidebar { min-height: 0; position: sticky; top: 0; z-index: 20; padding: 12px 16px; border-left: 0; border-bottom: 1px solid var(--line); box-shadow: 0 8px 24px rgba(51, 38, 38, .06); }
   .brand { padding-bottom: 12px; }
-  .nav { display: flex; margin: 10px 0; overflow-x: auto; }
-  .nav button { white-space: nowrap; }
-  .userCard { display: flex; align-items: center; gap: 10px; border-top: 0; padding-top: 0; }
+  .brandMark { width: 38px; height: 38px; font-size: 22px; }
+  .nav { display: flex; gap: 6px; margin: 10px -4px; padding: 0 4px 4px; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; }
+  .nav button { min-height: 44px; padding: 10px 13px; white-space: nowrap; }
+  .userCard { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 10px; border-top: 0; padding-top: 0; }
   .userCard button { margin: 0 auto 0 0; }
   .main { padding: 24px 16px; }
+  .topbar { align-items: flex-start; margin-bottom: 22px; }
   .topbar > span { display: none; }
   .appointment { grid-template-columns: 60px minmax(0, 1fr); }
   .appointment > .status { grid-column: 2; width: max-content; }
   .actions { grid-column: 2; }
+}
+
+@media (max-width: 560px) {
+  .loginPage { padding: 16px; }
+  .loginCard { padding: 26px 20px; border-radius: 20px; }
+  .form input { min-height: 48px; font-size: 16px; }
+  .form .primaryButton { min-height: 48px; }
+  .main { padding: 22px 12px 36px; }
+  .topbar h1 { font-size: 32px; line-height: 1.15; }
+  .panel { padding: 22px 16px; border-radius: 16px; }
+  .panel h2 { font-size: 24px; }
+  .cmsForm { grid-template-columns: 1fr; }
+  .cmsForm label,
+  .cmsForm .wide,
+  .cmsForm fieldset,
+  .formActions { grid-column: 1; }
+  .cmsForm input,
+  .cmsForm textarea,
+  .cmsForm select { min-height: 48px; font-size: 16px; }
+  .cmsForm textarea { min-height: 112px; }
+  .cmsItem { align-items: stretch; flex-direction: column; gap: 12px; }
+  .actions { width: 100%; grid-column: auto; }
+  .actions button { min-height: 44px; flex: 1 1 0; }
+  .formActions { flex-direction: column; }
+  .formActions button { width: 100%; min-height: 48px; }
+  .panel code { overflow-wrap: anywhere; }
+  .message { margin: 14px 0; }
 }

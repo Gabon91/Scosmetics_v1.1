@@ -8,7 +8,6 @@ class TreatmentInput(BaseModel):
     category: str = Field(min_length=2, max_length=80)
     description: str = Field(min_length=2)
     duration_minutes: int = Field(gt=0, multiple_of=15)
-    price: Decimal = Field(ge=0)
     accent: str = Field(default="light-pink", max_length=20)
     active: bool = True
 
@@ -18,7 +17,6 @@ class TreatmentPatch(BaseModel):
     category: str | None = Field(default=None, min_length=2, max_length=80)
     description: str | None = Field(default=None, min_length=2)
     duration_minutes: int | None = Field(default=None, gt=0, multiple_of=15)
-    price: Decimal | None = Field(default=None, ge=0)
     accent: str | None = Field(default=None, max_length=20)
     active: bool | None = None
 

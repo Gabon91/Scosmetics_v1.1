@@ -1,7 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.api.dependencies.auth import CurrentUser
+from typing import Annotated
+
+from app.api.dependencies.auth import require_roles
 from app.core.tokens import IssuedTokenPair
 from app.db.session import get_db
 from app.schemas.auth import (
@@ -9,17 +11,18 @@ from app.schemas.auth import (
     TokenPairResponse,
     UserLoginRequest,
     UserRead,
-    UserRegistrationRequest,
 )
 from app.services.auth import (
+    AdministratorRequiredError,
     AuthService,
     InactiveUserError,
     InvalidCredentialsError,
     InvalidRefreshTokenError,
 )
-from app.services.users import EmailAlreadyRegisteredError, UserService
+from app.models.user import User, UserRole
 
 router = APIRouter()
+Administrator = Annotated[User, Depends(require_roles(UserRole.ADMIN))]
 
 
 def token_response(token_pair: IssuedTokenPair) -> TokenPairResponse:
@@ -35,33 +38,9 @@ def unauthorized(detail: str) -> HTTPException:
 
 
 @router.post(
-    "/register",
-    response_model=UserRead,
-    status_code=status.HTTP_201_CREATED,
-    summary="Register a customer account",
-    responses={
-        status.HTTP_409_CONFLICT: {
-            "description": "Email is already registered",
-        }
-    },
-)
-def register_customer(
-    data: UserRegistrationRequest,
-    session: Session = Depends(get_db),
-) -> UserRead:
-    try:
-        return UserService(session).register_customer(data)
-    except EmailAlreadyRegisteredError:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="Email is already registered",
-        ) from None
-
-
-@router.post(
     "/login",
     response_model=TokenPairResponse,
-    summary="Log in with email and password",
+    summary="Log in to the administrator CMS",
     responses={
         status.HTTP_401_UNAUTHORIZED: {
             "description": "Invalid email or password",
@@ -83,6 +62,11 @@ def login(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="User account is inactive",
+        ) from None
+    except AdministratorRequiredError:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Administrator access required",
         ) from None
 
 
@@ -119,5 +103,5 @@ def refresh_tokens(
         },
     },
 )
-def read_current_user(current_user: CurrentUser) -> UserRead:
+def read_current_user(current_user: Administrator) -> UserRead:
     return UserRead.model_validate(current_user)

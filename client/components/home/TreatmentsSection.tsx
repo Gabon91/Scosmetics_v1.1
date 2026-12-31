@@ -6,13 +6,6 @@ type TreatmentsSectionProps = {
   treatments: Treatment[];
 };
 
-const formatPrice = (price: number) =>
-  new Intl.NumberFormat("he-IL", {
-    style: "currency",
-    currency: "ILS",
-    maximumFractionDigits: 0,
-  }).format(price);
-
 const treatmentImages: Record<string, string> = {
   "טיפול זוהר לפנים": "/images/Skin_Treatment.png",
   "אנטי אייג׳ינג מתקדם": "/images/Anti_Aging.png",
@@ -57,7 +50,6 @@ export function TreatmentsSection({ treatments }: TreatmentsSectionProps) {
                 <p>{treatment.description}</p>
                 <div className={styles.cardMeta}>
                   <span>{treatment.duration_minutes} דקות</span>
-                  <strong>{formatPrice(treatment.price)}</strong>
                 </div>
               </div>
             </article>

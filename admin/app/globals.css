@@ -23,8 +23,13 @@ body {
   min-height: 100%;
 }
 
+html {
+  text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
+  overflow-x: clip;
   background: var(--canvas);
   color: var(--ink);
   font-family: Arial, "Noto Sans Hebrew", "Segoe UI", sans-serif;
@@ -32,6 +37,7 @@ body {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
 }

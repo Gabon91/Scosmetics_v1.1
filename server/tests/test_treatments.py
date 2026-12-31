@@ -11,5 +11,5 @@ def test_treatment_catalog_returns_seed_data() -> None:
     treatments = response.json()
     assert len(treatments) == 3
     assert treatments[0]["name"] == "טיפול זוהר לפנים"
-    assert response.headers["X-Cache"] in {"HIT", "MISS"}
+    assert all("price" not in treatment for treatment in treatments)
 

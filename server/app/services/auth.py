@@ -9,7 +9,7 @@ from app.core.tokens import (
     decode_token,
     issue_token_pair,
 )
-from app.models.user import User
+from app.models.user import User, UserRole
 from app.schemas.auth import UserLoginRequest
 
 DUMMY_PASSWORD_HASH = hash_password("not-a-real-user-password")
@@ -24,6 +24,10 @@ class InactiveUserError(Exception):
 
 
 class InvalidRefreshTokenError(Exception):
+    pass
+
+
+class AdministratorRequiredError(Exception):
     pass
 
 
@@ -47,6 +51,9 @@ class AuthService:
         if not user.active:
             raise InactiveUserError
 
+        if user.role != UserRole.ADMIN:
+            raise AdministratorRequiredError
+
         return issue_token_pair(user.id, user.role)
 
     def refresh(self, refresh_token: str) -> IssuedTokenPair:
@@ -56,7 +63,7 @@ class AuthService:
             raise InvalidRefreshTokenError from error
 
         user = self.session.get(User, claims.user_id)
-        if user is None or not user.active:
+        if user is None or not user.active or user.role != UserRole.ADMIN:
             raise InvalidRefreshTokenError
 
         return issue_token_pair(user.id, user.role)

@@ -19,20 +19,21 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 196px;
   scroll-snap-type: none;
-}
-
-html:has([data-portal]) {
-  scroll-snap-type: none;
-  scroll-padding-top: 0;
+  text-size-adjust: 100%;
 }
 
 body {
   min-height: 100vh;
   margin: 0;
+  overflow-x: clip;
   background: var(--pink-light);
   color: var(--ink);
   font-family: Arial, "Noto Sans Hebrew", "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+img {
+  max-width: 100%;
 }
 
 a {
@@ -47,9 +48,20 @@ select {
   font: inherit;
 }
 
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
 ::selection {
   background: var(--pink-powder);
   color: var(--ink);
+}
+
+@media (max-width: 960px) {
+  html {
+    scroll-padding-top: 112px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

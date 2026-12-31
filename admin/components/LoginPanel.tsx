@@ -11,9 +11,9 @@ export function LoginPanel({ busy, message, onLogin }: { busy: boolean; message:
     void onLogin(email, password).then(() => setPassword(""));
   }
   return <main className={styles.loginPage}><section className={styles.loginCard}>
-    <span className={styles.eyebrow}>S COSMETICS / TEAM</span>
-    <h1>כניסה לצוות הקליניקה</h1>
-    <p>היומן ונתוני העסק זמינים למטפלות ולמנהלת בלבד.</p>
+    <span className={styles.eyebrow}>S COSMETICS / CMS</span>
+    <h1>כניסה לניהול האתר</h1>
+    <p>עריכת תוכן האתר זמינה למנהלת בלבד.</p>
     {message && <p role="alert" className={styles.message}>{message}</p>}
     <form className={styles.form} onSubmit={submit}>
       <label>כתובת אימייל<input type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} /></label>

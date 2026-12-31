@@ -10,8 +10,6 @@ class Settings(BaseSettings):
     environment: str = "development"
 
     database_url: str = "sqlite:///./scosmetics.db"
-    redis_url: str = "redis://localhost:6379/0"
-    cache_ttl_seconds: int = 300
     business_timezone: str = "Asia/Jerusalem"
 
     jwt_secret_key: SecretStr = SecretStr(

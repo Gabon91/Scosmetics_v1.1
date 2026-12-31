@@ -27,19 +27,6 @@ services:
       timeout: 5s
       retries: 20
 
-  redis:
-    image: redis:7.4-alpine
-    restart: unless-stopped
-    ports:
-      - "6379:6379"
-    volumes:
-      - redis_data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
-
   server:
     build:
       context: ./server
@@ -48,8 +35,6 @@ services:
       PROJECT_NAME: ${PROJECT_NAME:-SCosmetics API}
       ENVIRONMENT: ${ENVIRONMENT:-development}
       DATABASE_URL: ${DATABASE_URL:-mysql+pymysql://scosmetics:change-me@mysql:3306/scosmetics}
-      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
-      CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-300}
       BUSINESS_TIMEZONE: ${BUSINESS_TIMEZONE:-Asia/Jerusalem}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:-development-only-change-me-at-least-32-bytes}
       JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
@@ -65,9 +50,6 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
-      redis:
-        condition: service_healthy
 
 volumes:
   mysql_data:
-  redis_data:

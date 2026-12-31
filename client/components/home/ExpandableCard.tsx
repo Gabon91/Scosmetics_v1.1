@@ -44,7 +44,7 @@ export function ExpandableCard({
           {isExpanded ? closeLabel : readMoreLabel}
           <span className={styles.readMoreIcon} data-expanded={isExpanded} aria-hidden="true">↓</span>
         </button>
-        <div className={styles.expandableDetails} data-expanded={isExpanded} id={detailsId}>
+        <div className={styles.expandableDetails} data-expanded={isExpanded} id={detailsId} aria-hidden={!isExpanded}>
           <div className={styles.expandableDetailsInner}><p>{description}</p></div>
         </div>
       </div>

@@ -4,11 +4,11 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { api } from "./api";
 import styles from "@/app/page.module.css";
 
-const fields: { key: string; label: string; multiline?: boolean }[] = [
-  { key: "hero_eyebrow", label: "כותרת משנה בבאנר" },
+const fields: { key: string; label: string; multiline?: boolean; type?: "url" }[] = [
   { key: "hero_title_first", label: "כותרת ראשית — חלק ראשון" },
   { key: "hero_title_second", label: "כותרת ראשית — חלק שני" },
   { key: "hero_description", label: "תיאור בבאנר", multiline: true },
+  { key: "hero_video_url", label: "קישור לסרטון התדמית בדף הבית (YouTube)", type: "url" },
   { key: "about_title", label: "כותרת אודות" },
   { key: "about_body", label: "תיאור אודות", multiline: true },
   { key: "equipment_title", label: "כותרת מכשור" },
@@ -17,6 +17,13 @@ const fields: { key: string; label: string; multiline?: boolean }[] = [
   { key: "materials_body", label: "תיאור חומרים", multiline: true },
   { key: "contact_title", label: "כותרת יצירת קשר" },
   { key: "contact_body", label: "תיאור יצירת קשר", multiline: true },
+  { key: "contact_phone", label: "מספר טלפון להצגה" },
+  { key: "whatsapp_number", label: "מספר WhatsApp (כולל קידומת מדינה או מספר ישראלי)" },
+  { key: "business_address", label: "כתובת העסק" },
+  { key: "instagram_url", label: "קישור מלא לעמוד Instagram" },
+  { key: "tiktok_url", label: "קישור מלא לעמוד TikTok" },
+  { key: "facebook_url", label: "קישור מלא לעמוד Facebook" },
+  { key: "youtube_url", label: "קישור מלא לערוץ YouTube" },
   { key: "opening_hours", label: "שעות פעילות מוצגות" },
 ];
 export function ContentPanel({ onMessage }: { onMessage: (message: string) => void }) {
@@ -37,7 +44,38 @@ export function ContentPanel({ onMessage }: { onMessage: (message: string) => vo
     finally { setBusy(false); }
   }
 
-  return <section className={styles.panel}><h2>טקסטים בדף הבית</h2><p>השינויים נשמרים במסד הנתונים ומוצגים באתר הציבורי ברענון הדף.</p>
-      <form className={styles.cmsForm} onSubmit={saveContent}>{fields.map((field) => <label className={styles.wide} key={field.key}>{field.label}{field.multiline ? <textarea maxLength={4000} value={content[field.key] ?? ""} onChange={(event) => setContent({ ...content, [field.key]: event.target.value })} /> : <input maxLength={4000} value={content[field.key] ?? ""} onChange={(event) => setContent({ ...content, [field.key]: event.target.value })} />}</label>)}<div className={styles.formActions}><button className={styles.primaryButton} disabled={busy} type="submit">שמירת תוכן</button></div></form>
-  </section>;
+  return (
+    <section className={styles.panel}>
+      <h2>תוכן דף הבית</h2>
+      <p>השינויים נשמרים במסד הנתונים ומוצגים באתר הציבורי ברענון הדף.</p>
+      <form className={styles.cmsForm} onSubmit={saveContent}>
+        {fields.map(({ key, label, multiline, type }) => {
+          const value = content[key] ?? "";
+          const updateField = (nextValue: string) => {
+            setContent((current) => ({ ...current, [key]: nextValue }));
+          };
+
+          return (
+            <label className={styles.wide} key={key}>
+              {label}
+              {multiline ? (
+                <textarea maxLength={4000} value={value} onChange={(event) => updateField(event.target.value)} />
+              ) : (
+                <input
+                  type={type ?? "text"}
+                  dir={type === "url" ? "ltr" : undefined}
+                  maxLength={4000}
+                  value={value}
+                  onChange={(event) => updateField(event.target.value)}
+                />
+              )}
+            </label>
+          );
+        })}
+        <div className={styles.formActions}>
+          <button className={styles.primaryButton} disabled={busy} type="submit">שמירת תוכן</button>
+        </div>
+      </form>
+    </section>
+  );
 }

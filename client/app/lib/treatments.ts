@@ -4,7 +4,6 @@ export type Treatment = {
   category: string;
   description: string;
   duration_minutes: number;
-  price: number;
   accent: "light-pink" | "powder-pink" | "strong-pink" | string;
 };
 
@@ -15,7 +14,6 @@ const fallbackTreatments: Treatment[] = [
     category: "טיפולי פנים",
     description: "ניקוי עמוק, הזנה ולחות למראה רענן ואחיד.",
     duration_minutes: 60,
-    price: 420,
     accent: "light-pink",
   },
   {
@@ -24,7 +22,6 @@ const fallbackTreatments: Treatment[] = [
     category: "אנטי אייג׳ינג",
     description: "פרוטוקול מותאם לחידוש העור, מיצוק ושיפור המרקם.",
     duration_minutes: 75,
-    price: 590,
     accent: "powder-pink",
   },
   {
@@ -33,7 +30,6 @@ const fallbackTreatments: Treatment[] = [
     category: "טיפולי לייזר",
     description: "טיפול ממוקד בטכנולוגיה מתקדמת ובתוכנית אישית.",
     duration_minutes: 45,
-    price: 280,
     accent: "strong-pink",
   },
 ];
