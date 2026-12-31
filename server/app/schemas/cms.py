@@ -1,5 +1,3 @@
-from decimal import Decimal
-
 from pydantic import BaseModel, Field
 
 
@@ -22,26 +20,4 @@ class TreatmentPatch(BaseModel):
 
 
 class TreatmentAdminRead(TreatmentInput):
-    id: int
-
-
-class PackageInput(BaseModel):
-    name: str = Field(min_length=2, max_length=120)
-    price: Decimal = Field(ge=0)
-    sessions: int = Field(gt=0)
-    validity_days: int = Field(gt=0)
-    treatment_ids: list[int] = Field(min_length=1)
-    active: bool = True
-
-
-class PackagePatch(BaseModel):
-    name: str | None = Field(default=None, min_length=2, max_length=120)
-    price: Decimal | None = Field(default=None, ge=0)
-    sessions: int | None = Field(default=None, gt=0)
-    validity_days: int | None = Field(default=None, gt=0)
-    treatment_ids: list[int] | None = Field(default=None, min_length=1)
-    active: bool | None = None
-
-
-class PackageAdminRead(PackageInput):
     id: int

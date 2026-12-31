@@ -114,18 +114,6 @@
   padding: 148px 56px 92px 0;
 }
 
-.eyebrow,
-.visualKicker {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.eyebrow {
-  color: var(--pink-strong);
-}
-
 .hero h1 {
   max-width: 650px;
   margin: 28px 0 24px;
@@ -241,48 +229,6 @@
   border-radius: 0 0 16px 16px;
   background: var(--pink-powder);
   box-shadow: 0 8px 24px rgba(51, 38, 38, 0.1);
-}
-
-.heroVideoLink {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  font-size: 14px;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.visualPanel {
-  position: relative;
-  padding: 30px;
-  border: 1px solid rgba(196, 154, 88, 0.62);
-  border-radius: 12px;
-  background: var(--pink-light);
-  backdrop-filter: blur(14px);
-}
-
-.visualPanel strong,
-.visualPanel p {
-  display: block;
-}
-
-.visualPanel strong {
-  max-width: 360px;
-  margin-top: 10px;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 28px;
-  font-weight: 400;
-}
-
-.visualPanel p {
-  margin: 12px 0 0;
-  color: var(--ink-soft);
-  font-size: 13px;
-}
-
-.visualKicker {
-  color: var(--gold);
 }
 
 .floatingCard {
@@ -922,14 +868,6 @@
     padding: 20px 6% 32px;
   }
 
-  .visualPanel {
-    padding: 22px;
-  }
-
-  .visualPanel strong {
-    font-size: 24px;
-  }
-
   .about,
   .equipmentSection,
   .team {
@@ -1092,10 +1030,6 @@
     font-size: 37px;
   }
 
-  .visualPanel strong {
-    font-size: 21px;
-  }
-
   .about,
   .equipmentSection,
   .team {
@@ -1117,10 +1051,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nav a::after,
   .textButton::after,
   .aboutCopy a::after,
-  .headerCta,
   .primaryButton,
   .lightButton,
   .treatmentCard,

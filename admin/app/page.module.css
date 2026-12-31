@@ -4,9 +4,9 @@
 .loginCard p { color: var(--muted); line-height: 1.6; }
 .eyebrow { color: #9b6470; letter-spacing: .12em; font-size: 12px; font-weight: 700; }
 .form { display: grid; gap: 18px; margin-top: 26px; }
-.form label, .filters label { display: grid; gap: 8px; font-size: 15px; font-weight: 600; }
-.form input, .filters input, .filters select { min-height: 46px; width: 100%; border: 1px solid rgba(51, 38, 38, .18); border-radius: 10px; background: var(--white); padding: 9px 12px; color: var(--ink); }
-.form input:focus, .filters input:focus, .filters select:focus { outline: 2px solid var(--pink-strong); outline-offset: 2px; }
+.form label { display: grid; gap: 8px; font-size: 15px; font-weight: 600; }
+.form input { min-height: 46px; width: 100%; border: 1px solid rgba(51, 38, 38, .18); border-radius: 10px; background: var(--white); padding: 9px 12px; color: var(--ink); }
+.form input:focus { outline: 2px solid var(--pink-strong); outline-offset: 2px; }
 .primaryButton, .secondaryButton { min-height: 44px; border-radius: 999px; padding: 9px 21px; cursor: pointer; font-weight: 700; }
 .primaryButton { border: 1px solid var(--pink-strong); background: var(--pink-strong); color: var(--ink); }
 .secondaryButton { border: 1px solid var(--gold); background: var(--white); color: var(--ink); }
@@ -32,35 +32,15 @@
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 30px; }
 .topbar h1 { margin: 8px 0 0; font-size: clamp(31px, 4vw, 48px); font-weight: 500; }
 .topbar > span { color: var(--muted); }
-.kpiGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.kpiCard, .panel { background: var(--white); border: 1px solid var(--line); border-radius: 18px; }
-.kpiCard { padding: 23px; display: grid; gap: 14px; }
-.kpiCard span { color: var(--muted); font-size: 14px; }
-.kpiCard strong { font-family: Georgia, serif; color: #9b6470; font-size: 40px; font-weight: 400; }
-.summary { padding: 12px 4px; color: var(--muted); font-size: 15px; }
+.panel { background: var(--white); border: 1px solid var(--line); border-radius: 18px; }
 .panel { padding: clamp(22px, 3vw, 34px); margin-top: 22px; }
 .panel h2 { font-size: 27px; font-weight: 500; margin: 0 0 20px; }
 .panel > p { line-height: 1.6; color: var(--muted); }
-.panelHeader { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 15px; margin-bottom: 12px; }
-.panelHeader h2 { margin: 0; }
-.panelHeader button { border: 0; background: none; cursor: pointer; color: #9b6470; }
-.panelHeader .primaryButton { border: 1px solid var(--pink-strong); background: var(--pink-strong); color: var(--ink); padding: 10px 18px; }
-.panelHeader span { color: var(--muted); }
-.filters { display: flex; flex-wrap: wrap; gap: 15px; margin: 22px 0; }
-.filters label { min-width: 165px; }
-.appointmentList { display: grid; }
-.appointment { display: grid; grid-template-columns: 70px minmax(160px, 1fr) auto auto; align-items: center; gap: 16px; padding: 17px 0; border-top: 1px solid var(--line); }
-.appointment time { color: #9b6470; font-weight: 700; }
-.appointment > div:nth-child(2) { display: grid; gap: 5px; }
-.appointment strong { font-size: 16px; }
-.appointment span, .appointment small { color: var(--muted); font-size: 13px; }
-.status { padding: 7px 12px; border-radius: 999px; background: var(--pink-light); white-space: nowrap; }
 .actions { display: flex; gap: 7px; }
 .actions button { border: 1px solid var(--pink-powder); background: var(--white); border-radius: 9px; padding: 7px 10px; cursor: pointer; white-space: nowrap; }
 .actions button:hover { background: var(--pink-light); }
 .actions button:disabled { opacity: .5; cursor: wait; }
 .empty { color: var(--muted); padding: 20px 0; }
-.reportActions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 25px; }
 .cmsGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: start; }
 .cmsGrid .panel { margin-top: 0; }
 .cmsGrid h3 { margin: 26px 0 16px; font-size: 21px; font-weight: 600; }
@@ -79,19 +59,8 @@
 .cmsForm .checkLabel { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-weight: 400; }
 .checkLabel input { width: auto; min-height: 0; }
 .formActions { display: flex; gap: 10px; flex-wrap: wrap; }
-.shiftRow { display: grid; grid-template-columns: minmax(110px, 1.5fr) repeat(2, minmax(92px, 1fr)) auto; gap: 9px; align-items: end; margin: 12px 0; }
-.bookingSlots { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 24px; max-height: 360px; overflow: auto; }
-.bookingSlot { display: grid; gap: 4px; padding: 13px; border: 1px solid var(--pink-powder); border-radius: 12px; background: var(--pink-light); color: var(--ink); cursor: pointer; text-align: center; }
-.bookingSlot:hover { border-color: var(--gold); background: var(--pink-powder); }
-.bookingSlot:disabled { opacity: .5; cursor: wait; }
-.bookingSlot strong { font-size: 20px; }
-.bookingSlot span { font-size: 13px; }
-@media (max-width: 650px) { .shiftRow { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-
 @media (max-width: 1100px) {
-  .kpiGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cmsGrid { grid-template-columns: 1fr; }
-  .appointment { grid-template-columns: 65px minmax(130px, 1fr) auto; }
   .actions { grid-column: 2 / -1; }
 }
 @media (max-width: 720px) {
@@ -106,8 +75,6 @@
   .main { padding: 24px 16px; }
   .topbar { align-items: flex-start; margin-bottom: 22px; }
   .topbar > span { display: none; }
-  .appointment { grid-template-columns: 60px minmax(0, 1fr); }
-  .appointment > .status { grid-column: 2; width: max-content; }
   .actions { grid-column: 2; }
 }
 
