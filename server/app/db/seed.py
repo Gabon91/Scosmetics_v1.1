@@ -54,7 +54,7 @@ DEFAULT_SITE_CONTENT = {
     "hero_title_first": "מדע, טכנולוגיה וטיפוח נפגשים",
     "hero_title_second": "במקום אחד",
     "hero_description": "קליניקה לקוסמטיקה פרה-רפואית המתמחה בטיפולי פנים, אנטי אייג׳ינג ולייזר — עם אבחון אישי, טכנולוגיה מתקדמת וליווי מקצועי.",
-    "hero_video_url": "",
+    "hero_video_url": "https://www.youtube.com/watch?v=vYOhK3kYq9U",
     "about_title": "יופי בריא מתחיל בהבנה עמוקה של העור.",
     "about_body": "ב־S Cosmetics אנחנו משלבות ניסיון מקצועי, מכשור מתקדם וחומרים פעילים כדי ליצור תוכנית טיפול מדויקת — בלי קיצורי דרך ובלי הבטחות גנריות.",
     "treatments_title": "הטיפול הנכון בזמן הנכון",
@@ -77,11 +77,17 @@ DEFAULT_SITE_CONTENT = {
 
 
 def seed_site_content(session: Session) -> None:
-    existing = set(session.scalars(select(SiteContent.key)).all())
-    missing = [SiteContent(key=key, value=value) for key, value in DEFAULT_SITE_CONTENT.items() if key not in existing]
-    if missing:
-        session.add_all(missing)
+    existing = set(session.scalars(select(SiteContent.key)))
+    missing_keys = DEFAULT_SITE_CONTENT.keys() - existing
+    if not missing_keys:
+        return
+    session.add_all(SiteContent(key=key, value=DEFAULT_SITE_CONTENT[key]) for key in missing_keys)
+    try:
         session.commit()
+    except IntegrityError:
+        session.rollback()
+        if not DEFAULT_SITE_CONTENT.keys() <= set(session.scalars(select(SiteContent.key))):
+            raise
 
 
 def seed_equipment(session: Session) -> None:

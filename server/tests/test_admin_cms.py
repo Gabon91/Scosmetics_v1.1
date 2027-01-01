@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.core.security import hash_password
 from app.core.tokens import issue_token_pair
-from app.db.seed import seed_treatments
+from app.db.seed import DEFAULT_SITE_CONTENT, seed_site_content, seed_treatments
 from app.db.session import SessionLocal
 from app.main import app
 from app.models.site import SiteContent
@@ -220,6 +220,30 @@ def test_deleting_treatment_linked_to_history_allows_hiding(cms_context) -> None
             session.execute(delete(WaitlistEntry).where(WaitlistEntry.treatment_id == treatment_id))
             session.commit()
         assert client.delete(f"{path}/permanent", headers=headers).status_code == 204
+
+
+def test_site_defaults_fill_only_missing_cms_fields() -> None:
+    engine = create_engine("sqlite://")
+    try:
+        SiteContent.__table__.create(engine)
+        with Session(engine) as session:
+            session.add_all([
+                SiteContent(key="about_title", value="כותרת שנערכה ב־CMS"),
+                SiteContent(key="contact_phone", value=""),
+                SiteContent(key="hero_video_url", value=""),
+            ])
+            session.commit()
+            seed_site_content(session)
+            seed_site_content(session)
+            stored = dict(session.execute(select(SiteContent.key, SiteContent.value)).all())
+            assert stored == {
+                **DEFAULT_SITE_CONTENT,
+                "about_title": "כותרת שנערכה ב־CMS",
+                "contact_phone": "",
+                "hero_video_url": "",
+            }
+    finally:
+        engine.dispose()
 
 
 def test_empty_treatment_catalog_stays_empty_after_initialization() -> None:

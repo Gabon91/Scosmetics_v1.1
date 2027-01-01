@@ -16,8 +16,8 @@ async def lifespan(application: FastAPI):
     application.state.rate_limiter = RateLimiter()
     with SessionLocal() as session:
         seed_treatments(session)
+        seed_site_content(session)
         if settings.environment == "development":
-            seed_site_content(session)
             seed_equipment(session)
             seed_team(session)
     yield
