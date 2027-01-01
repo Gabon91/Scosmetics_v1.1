@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { api, clearTokens, hasTokens, saveTokens, type Tokens } from "./api";
+import { AccountPanel } from "./AccountPanel";
 import { CatalogPanel } from "./CatalogPanel";
 import { ContentPanel } from "./ContentPanel";
 import { EquipmentPanel } from "./EquipmentPanel";
@@ -10,13 +11,14 @@ import { TeamPanel } from "./TeamPanel";
 import type { StaffUser } from "./types";
 import styles from "@/app/page.module.css";
 
-type Tab = "content" | "catalog" | "equipment" | "team";
+type Tab = "content" | "catalog" | "equipment" | "team" | "account";
 
 const tabTitles: Record<Tab, string> = {
   content: "תוכן האתר",
   catalog: "טיפולים ושירותים",
   equipment: "רשימת ציוד",
   team: "צוות האתר",
+  account: "החשבון שלי",
 };
 
 export function AdminApp() {
@@ -71,6 +73,13 @@ export function AdminApp() {
     setMessage("התנתקת בהצלחה.");
   }
 
+  function passwordChanged() {
+    clearTokens();
+    setUser(null);
+    setTab("content");
+    setMessage("הסיסמה שונתה. התחברי מחדש עם הסיסמה החדשה.");
+  }
+
   if (!user) return <LoginPanel busy={busy} message={message} onLogin={login} />;
 
   return (
@@ -113,6 +122,7 @@ export function AdminApp() {
         {tab === "catalog" && <CatalogPanel onMessage={setMessage} />}
         {tab === "equipment" && <EquipmentPanel onMessage={setMessage} />}
         {tab === "team" && <TeamPanel onMessage={setMessage} />}
+        {tab === "account" && <AccountPanel email={user.email} onPasswordChanged={passwordChanged} />}
       </main>
     </div>
   );

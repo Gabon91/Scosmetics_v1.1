@@ -106,6 +106,71 @@ def test_cms_rejects_old_customer_token(cms_context) -> None:
     assert response.status_code == 403
 
 
+def test_admin_can_change_only_own_password_and_old_tokens_expire(cms_context) -> None:
+    client, context = cms_context
+    email = context["admin_email"]
+    new_password = "Ab1!xyZ9"
+    login_path = "/api/v1/auth/login"
+    password_path = "/api/v1/auth/password"
+    tokens = client.post(login_path, json={"email": email, "password": PASSWORD}).json()
+    headers = {"Authorization": f"Bearer {tokens['access_token']}"}
+    data = {
+        "current_password": PASSWORD,
+        "new_password": new_password,
+        "confirm_password": new_password,
+    }
+
+    assert client.post(password_path, json=data).status_code == 401
+    customer_headers = {"Authorization": f"Bearer {context['customer_token']}"}
+    assert client.post(password_path, headers=customer_headers, json=data).status_code == 403
+    invalid = client.post(password_path, headers=headers, json={**data, "new_password": "Aa1!xyz"})
+    assert invalid.status_code == 422
+    assert all(secret not in invalid.text for secret in (PASSWORD, new_password, "Aa1!xyz"))
+    assert client.post(password_path, headers=headers, json={
+        **data, "confirm_password": "Another long test passphrase",
+    }).status_code == 422
+    assert client.post(password_path, headers=headers, json={
+        **data, "current_password": "wrong password",
+    }).status_code == 400
+    assert client.get("/api/v1/auth/me", headers=headers).status_code == 200
+
+    assert client.post(password_path, headers=headers, json={
+        **data, "email": context["customer_email"],
+    }).status_code == 204
+    with SessionLocal() as session:
+        customer = session.get(User, context["customer_id"])
+        assert customer.session_version is None
+    assert client.get("/api/v1/auth/me", headers=headers).status_code == 401
+    assert client.post("/api/v1/auth/refresh", json={
+        "refresh_token": tokens["refresh_token"],
+    }).status_code == 401
+    assert client.post(login_path, json={"email": email, "password": PASSWORD}).status_code == 401
+    new_login = client.post(login_path, json={"email": email, "password": new_password})
+    assert new_login.status_code == 200
+    account = client.get("/api/v1/auth/me", headers={
+        "Authorization": f"Bearer {new_login.json()['access_token']}",
+    })
+    assert account.status_code == 200
+    assert account.json()["email"] == email
+
+
+def test_password_change_requires_every_character_category(cms_context) -> None:
+    client, context = cms_context
+    token = client.post("/api/v1/auth/login", json={
+        "email": context["admin_email"], "password": PASSWORD,
+    }).json()["access_token"]
+    headers = {"Authorization": f"Bearer {token}"}
+    for weak_password in ("abcd123!", "ABCD123!", "AbCdxyz!", "Abcd1234", "Abcd123 "):
+        response = client.post("/api/v1/auth/password", headers=headers, json={
+            "current_password": PASSWORD,
+            "new_password": weak_password,
+            "confirm_password": weak_password,
+        })
+        assert response.status_code == 422
+        assert weak_password not in response.text
+    assert client.get("/api/v1/auth/me", headers=headers).status_code == 200
+
+
 def test_admin_can_create_and_edit_treatment_without_price(cms_context) -> None:
     client, context = cms_context
     login = client.post(

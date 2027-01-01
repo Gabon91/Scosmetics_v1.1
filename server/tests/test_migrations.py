@@ -80,6 +80,7 @@ def test_migrations_create_expected_schema_and_can_downgrade(has_existing_profil
             "email",
             "phone",
             "password_hash",
+            "session_version",
             "role",
             "active",
             "created_at",

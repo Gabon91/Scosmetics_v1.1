@@ -25,6 +25,7 @@ class TokenClaims:
     role: UserRole
     token_type: TokenType
     token_id: str
+    session_version: str | None
 
 
 @dataclass(frozen=True)
@@ -40,6 +41,7 @@ def create_token(
     role: UserRole,
     token_type: TokenType,
     expires_delta: timedelta,
+    session_version: str | None = None,
 ) -> str:
     issued_at = datetime.now(timezone.utc)
     payload = {
@@ -51,6 +53,8 @@ def create_token(
         "exp": issued_at + expires_delta,
         "iss": settings.jwt_issuer,
     }
+    if session_version is not None:
+        payload["session_version"] = session_version
     return jwt.encode(
         payload,
         settings.jwt_secret_key.get_secret_value(),
@@ -58,7 +62,7 @@ def create_token(
     )
 
 
-def issue_token_pair(user_id: int, role: UserRole) -> IssuedTokenPair:
+def issue_token_pair(user_id: int, role: UserRole, session_version: str | None = None) -> IssuedTokenPair:
     access_lifetime = timedelta(minutes=settings.access_token_expire_minutes)
     refresh_lifetime = timedelta(days=settings.refresh_token_expire_days)
 
@@ -68,12 +72,14 @@ def issue_token_pair(user_id: int, role: UserRole) -> IssuedTokenPair:
             role,
             TokenType.ACCESS,
             access_lifetime,
+            session_version,
         ),
         refresh_token=create_token(
             user_id,
             role,
             TokenType.REFRESH,
             refresh_lifetime,
+            session_version,
         ),
         access_token_expires_in=int(access_lifetime.total_seconds()),
         refresh_token_expires_in=int(refresh_lifetime.total_seconds()),
@@ -95,10 +101,14 @@ def decode_token(token: str, expected_type: TokenType) -> TokenClaims:
         role = UserRole(payload["role"])
         user_id = int(payload["sub"])
         token_id = str(payload["jti"])
+        session_version = payload.get("session_version")
     except (PyJWTInvalidTokenError, KeyError, TypeError, ValueError) as error:
         raise TokenValidationError from error
 
-    if token_type is not expected_type or user_id < 1 or not token_id:
+    if (
+        token_type is not expected_type or user_id < 1 or not token_id
+        or (session_version is not None and not isinstance(session_version, str))
+    ):
         raise TokenValidationError
 
     return TokenClaims(
@@ -106,4 +116,5 @@ def decode_token(token: str, expected_type: TokenType) -> TokenClaims:
         role=role,
         token_type=token_type,
         token_id=token_id,
+        session_version=session_version,
     )

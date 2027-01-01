@@ -39,7 +39,7 @@ def get_current_user(
         raise authentication_error() from None
 
     user = session.get(User, claims.user_id)
-    if user is None:
+    if user is None or claims.session_version != user.session_version:
         raise authentication_error()
 
     if not user.active:

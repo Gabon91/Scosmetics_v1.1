@@ -7,6 +7,7 @@ from app.api.dependencies.auth import require_roles
 from app.core.tokens import IssuedTokenPair
 from app.db.session import get_db
 from app.schemas.auth import (
+    ChangePasswordRequest,
     RefreshTokenRequest,
     TokenPairResponse,
     UserLoginRequest,
@@ -18,6 +19,7 @@ from app.services.auth import (
     InactiveUserError,
     InvalidCredentialsError,
     InvalidRefreshTokenError,
+    PasswordChangeConflictError,
 )
 from app.models.user import User, UserRole
 
@@ -105,3 +107,21 @@ def refresh_tokens(
 )
 def read_current_user(current_user: Administrator) -> UserRead:
     return UserRead.model_validate(current_user)
+
+
+@router.post("/password", status_code=status.HTTP_204_NO_CONTENT, summary="Change own CMS password")
+def change_password(
+    data: ChangePasswordRequest, current_user: Administrator, session: Session = Depends(get_db),
+) -> None:
+    current = data.current_password.get_secret_value()
+    new = data.new_password.get_secret_value()
+    if new != data.confirm_password.get_secret_value():
+        raise HTTPException(422, "הסיסמה החדשה ואישור הסיסמה אינם תואמים.")
+    if current == new:
+        raise HTTPException(422, "יש לבחור סיסמה חדשה ששונה מהסיסמה הנוכחית.")
+    try:
+        AuthService(session).change_password(current_user, current, new)
+    except InvalidCredentialsError:
+        raise HTTPException(400, "הסיסמה הנוכחית שגויה.") from None
+    except PasswordChangeConflictError:
+        raise HTTPException(409, "הסיסמה כבר השתנתה. יש להתחבר מחדש ולנסות שוב.") from None

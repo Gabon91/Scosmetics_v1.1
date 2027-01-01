@@ -1,7 +1,10 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.api.router import api_router
@@ -9,6 +12,7 @@ from app.core.config import settings
 from app.core.rate_limit import RateLimiter, rate_limit_middleware
 from app.db.seed import seed_equipment, seed_site_content, seed_team, seed_treatments
 from app.db.session import SessionLocal
+from app.schemas.auth import PASSWORD_REQUIREMENTS
 
 
 @asynccontextmanager
@@ -40,3 +44,13 @@ app.add_middleware(
 )
 
 app.include_router(api_router)
+
+
+@app.exception_handler(RequestValidationError)
+async def handle_request_validation(request: Request, error: RequestValidationError):
+    if request.url.path == f"{settings.api_v1_prefix}/auth/password":
+        return JSONResponse(
+            status_code=422,
+            content={"detail": PASSWORD_REQUIREMENTS},
+        )
+    return await request_validation_exception_handler(request, error)

@@ -22,6 +22,7 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
     phone: Mapped[str] = mapped_column(String(30))
     password_hash: Mapped[str] = mapped_column(String(255))
+    session_version: Mapped[str | None] = mapped_column(String(32))
     role: Mapped[UserRole] = mapped_column(
         SqlEnum(
             UserRole,

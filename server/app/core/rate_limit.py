@@ -37,6 +37,8 @@ def policy(request: Request) -> tuple[str, int] | None:
     path = request.url.path
     if path == f"{settings.api_v1_prefix}/auth/login" and request.method == "POST":
         return "login", 10
+    if path == f"{settings.api_v1_prefix}/auth/password" and request.method == "POST":
+        return "change-password", 10
     if request.method == "GET" and (
         path.startswith(f"{settings.api_v1_prefix}/site/")
         or path == f"{settings.api_v1_prefix}/treatments"
