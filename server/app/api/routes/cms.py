@@ -42,6 +42,7 @@ def treatment_read(item: Treatment) -> TreatmentAdminRead:
         accent=item.accent,
         active=item.active,
         image_version=item.image_version,
+        image_url=item.image_url,
     )
 
 

@@ -6,6 +6,7 @@ export type Treatment = {
   duration_minutes: number;
   accent: "light-pink" | "powder-pink" | "strong-pink" | string;
   image_version?: string | null;
+  image_url?: string;
 };
 
 export const treatmentsApiUrl = `${process.env.API_BASE_URL ?? "http://127.0.0.1:8004/api/v1"}/treatments`;
@@ -18,6 +19,7 @@ const fallbackTreatments: Treatment[] = [
     description: "ניקוי עמוק, הזנה ולחות למראה רענן ואחיד.",
     duration_minutes: 60,
     accent: "light-pink",
+    image_url: "/images/Skin_Treatment.png",
   },
   {
     id: 2,
@@ -26,6 +28,7 @@ const fallbackTreatments: Treatment[] = [
     description: "פרוטוקול מותאם לחידוש העור, מיצוק ושיפור המרקם.",
     duration_minutes: 75,
     accent: "powder-pink",
+    image_url: "/images/Anti_Aging.png",
   },
   {
     id: 3,
@@ -34,6 +37,7 @@ const fallbackTreatments: Treatment[] = [
     description: "טיפול ממוקד בטכנולוגיה מתקדמת ובתוכנית אישית.",
     duration_minutes: 45,
     accent: "strong-pink",
+    image_url: "/images/Hair_Removal.png",
   },
 ];
 

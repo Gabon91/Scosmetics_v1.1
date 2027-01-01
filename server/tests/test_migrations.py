@@ -2,6 +2,7 @@ import tempfile
 from pathlib import Path
 from uuid import uuid4
 
+import pytest
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import create_engine, inspect, MetaData, select, Table
@@ -9,7 +10,8 @@ from sqlalchemy import create_engine, inspect, MetaData, select, Table
 SERVER_ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_migrations_create_expected_schema_and_can_downgrade() -> None:
+@pytest.mark.parametrize("has_existing_profile", [False, True])
+def test_migrations_create_expected_schema_and_can_downgrade(has_existing_profile: bool) -> None:
     database_path = Path(tempfile.gettempdir()) / f"migration-{uuid4().hex}.db"
     database_url = f"sqlite:///{database_path.as_posix()}"
 
@@ -25,26 +27,28 @@ def test_migrations_create_expected_schema_and_can_downgrade() -> None:
         command.upgrade(alembic_config, "0006_remove_treatment_price")
         engine = create_engine(database_url)
         team = Table("team_members", MetaData(), autoload_with=engine)
-        with engine.begin() as connection:
-            connection.execute(team.insert().values(
-                name="סיגל לוי",
-                title="מייסדת",
-                description="תיאור קיים",
-                image_url="/images/Sigal_Levi.png",
-                featured=True,
-                display_order=5,
-            ))
+        if has_existing_profile:
+            with engine.begin() as connection:
+                connection.execute(team.insert().values(
+                    name="סיגל לוי",
+                    title="מייסדת",
+                    description="תיאור קיים",
+                    image_url="/images/Sigal_Levi.png",
+                    featured=True,
+                    display_order=5,
+                ))
 
         command.upgrade(alembic_config, "head")
         team = Table("team_members", MetaData(), autoload_with=engine)
         with engine.connect() as connection:
             profiles = connection.execute(
                 select(team.c.name, team.c.description, team.c.image_url, team.c.pinned_order)
-                .where(team.c.featured.is_(True))
-                .order_by(team.c.display_order)
+                .where(team.c.featured.is_(True), team.c.active.is_(True))
+                .order_by(team.c.pinned_order)
             ).all()
         assert [profile.name for profile in profiles] == ["סיגל לוי", "שיראל לוי"]
-        assert profiles[0].description == "תיאור קיים"
+        if has_existing_profile:
+            assert profiles[0].description == "תיאור קיים"
         assert profiles[1].image_url == "/images/Shirel_Levi.png"
         assert [profile.pinned_order for profile in profiles] == [1, 2]
 

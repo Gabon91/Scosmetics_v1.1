@@ -29,3 +29,4 @@ class TreatmentPatch(BaseModel):
 class TreatmentAdminRead(TreatmentInput):
     id: int
     image_version: str | None = None
+    image_url: str

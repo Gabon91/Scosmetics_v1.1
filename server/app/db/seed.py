@@ -14,6 +14,7 @@ SEED_TREATMENTS = (
         "description": "ניקוי עמוק, הזנה ולחות למראה רענן ואחיד.",
         "duration_minutes": 60,
         "accent": "sage",
+        "image_url": "/images/Skin_Treatment.png",
     },
     {
         "name": "אנטי אייג׳ינג מתקדם",
@@ -21,6 +22,7 @@ SEED_TREATMENTS = (
         "description": "פרוטוקול מותאם לחידוש העור, מיצוק ושיפור המרקם.",
         "duration_minutes": 75,
         "accent": "sand",
+        "image_url": "/images/Anti_Aging.png",
     },
     {
         "name": "הסרת שיער בלייזר",
@@ -28,6 +30,7 @@ SEED_TREATMENTS = (
         "description": "טיפול ממוקד בטכנולוגיה מתקדמת ובתוכנית אישית.",
         "duration_minutes": 45,
         "accent": "rose",
+        "image_url": "/images/Hair_Removal.png",
     },
 )
 

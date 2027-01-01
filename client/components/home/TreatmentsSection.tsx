@@ -7,12 +7,6 @@ type TreatmentsSectionProps = {
   content: Record<string, string>;
 };
 
-const treatmentImages: Record<string, string> = {
-  "טיפול זוהר לפנים": "/images/Skin_Treatment.png",
-  "אנטי אייג׳ינג מתקדם": "/images/Anti_Aging.png",
-  "הסרת שיער בלייזר": "/images/Hair_Removal.png",
-};
-
 export function TreatmentsSection({ treatments, content }: TreatmentsSectionProps) {
   return (
     <section className={styles.treatmentsSection} id="treatments">
@@ -28,7 +22,7 @@ export function TreatmentsSection({ treatments, content }: TreatmentsSectionProp
         {treatments.map((treatment, index) => {
           const imageSrc = treatment.image_version
             ? `/treatment-images/${treatment.id}/${treatment.image_version}`
-            : treatmentImages[treatment.name] ?? "/images/logo-scosmetics.png";
+            : treatment.image_url || "/images/logo-scosmetics.png";
 
           return (
             <article

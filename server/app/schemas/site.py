@@ -1,5 +1,7 @@
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.models.image_upload import DEFAULT_CARD_IMAGE
+
 from app.services.image_uploads import MAX_ENCODED_IMAGE_LENGTH
 
 
@@ -15,7 +17,7 @@ class EquipmentInput(BaseModel):
     name: str = Field(min_length=2, max_length=120)
     manufacturer: str = Field(default="", max_length=120)
     description: str = Field(min_length=2)
-    image_url: str = Field(default="", max_length=500)
+    image_url: str = Field(default=DEFAULT_CARD_IMAGE, max_length=500)
     treatment_ids: list[int] = Field(default_factory=list)
     active: bool = True
 
@@ -56,7 +58,7 @@ class TeamMemberInput(BaseModel):
     name: str = Field(min_length=2, max_length=120)
     title: str = Field(min_length=2, max_length=160)
     description: str = Field(min_length=2, max_length=4000)
-    image_url: str = Field(default="", max_length=500)
+    image_url: str = Field(default=DEFAULT_CARD_IMAGE, max_length=500)
     featured: bool = False
     display_order: int = Field(default=0, ge=0)
     active: bool = True
