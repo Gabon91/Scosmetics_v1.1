@@ -1,8 +1,11 @@
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models.site import Equipment, SiteContent, TeamMember
 from app.models.treatment import Treatment
+
+TREATMENT_CATALOG_INITIALIZED = "_treatment_catalog_initialized"
 
 SEED_TREATMENTS = (
     {
@@ -30,11 +33,18 @@ SEED_TREATMENTS = (
 
 
 def seed_treatments(session: Session) -> None:
-    if session.scalar(select(Treatment.id).limit(1)) is not None:
+    if session.get(SiteContent, TREATMENT_CATALOG_INITIALIZED) is not None:
         return
 
-    session.add_all(Treatment(**treatment) for treatment in SEED_TREATMENTS)
-    session.commit()
+    if session.scalar(select(Treatment.id).limit(1)) is None:
+        session.add_all(Treatment(**treatment) for treatment in SEED_TREATMENTS)
+    session.add(SiteContent(key=TREATMENT_CATALOG_INITIALIZED, value="1"))
+    try:
+        session.commit()
+    except IntegrityError:
+        session.rollback()
+        if session.get(SiteContent, TREATMENT_CATALOG_INITIALIZED) is None:
+            raise
 
 
 DEFAULT_SITE_CONTENT = {

@@ -8,5 +8,6 @@ class TreatmentRead(BaseModel):
     description: str
     duration_minutes: int = Field(gt=0, multiple_of=15)
     accent: str
+    image_version: str | None = None
 
     model_config = ConfigDict(from_attributes=True)

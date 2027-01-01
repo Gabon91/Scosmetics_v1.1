@@ -13,6 +13,7 @@ export type Treatment = {
   duration_minutes: number;
   accent: string;
   active: boolean;
+  image_version?: string | null;
 };
 
 export type Equipment = {
@@ -21,6 +22,7 @@ export type Equipment = {
   manufacturer: string;
   description: string;
   image_url: string;
+  image_version?: string | null;
   treatment_ids: number[];
   active: boolean;
 };
@@ -31,6 +33,7 @@ export type TeamMember = {
   title: string;
   description: string;
   image_url: string;
+  image_version?: string | null;
   featured: boolean;
   pinned_order: number | null;
   display_order: number;

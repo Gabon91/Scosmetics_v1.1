@@ -1,4 +1,4 @@
-import type { Equipment } from "@/app/lib/site";
+import { siteImageSrc, type Equipment } from "@/app/lib/site";
 import styles from "@/app/page.module.css";
 import { ExpandableCard } from "./ExpandableCard";
 
@@ -18,7 +18,8 @@ export function EquipmentSection({ content, equipment }: { content: Record<strin
               title={item.name}
               subtitle={item.manufacturer || "מכשור מקצועי"}
               description={item.description}
-              imageSrc={item.image_url || "/images/logo-scosmetics.png"}
+              imageSrc={siteImageSrc("equipment", item)}
+              imageUnoptimized={Boolean(item.image_version)}
               imageAlt={`תמונה של ${item.name}`}
               readMoreLabel={`קרא עוד על ${item.name}`}
               closeLabel={`סגור את המידע על ${item.name}`}

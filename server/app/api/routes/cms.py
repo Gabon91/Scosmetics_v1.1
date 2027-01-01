@@ -1,28 +1,32 @@
 import re
 from typing import Annotated
 from urllib.parse import parse_qs, urlsplit
+from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 
 from app.api.dependencies.auth import DatabaseSession, require_roles
 from app.api.routes.site import equipment_read
-from app.db.seed import DEFAULT_SITE_CONTENT
+from app.db.seed import DEFAULT_SITE_CONTENT, TREATMENT_CATALOG_INITIALIZED
+from app.models.image_upload import StoredImage
 from app.models.site import Equipment, SiteContent, TeamMember
 from app.models.treatment import Treatment
 from app.models.user import User, UserRole
-from app.schemas.cms import TreatmentAdminRead, TreatmentInput, TreatmentPatch
+from app.schemas.cms import TreatmentAdminRead, TreatmentCreate, TreatmentPatch
 from app.schemas.site import (
     ContentUpdate,
-    EquipmentInput,
+    EquipmentCreate,
     EquipmentPatch,
     EquipmentRead,
-    TeamMemberInput,
+    TeamMemberCreate,
     TeamMemberPatch,
     TeamMemberRead,
 )
+from app.services.image_uploads import normalize_image_upload
 
 router = APIRouter()
 Administrator = Annotated[User, Depends(require_roles(UserRole.ADMIN))]
@@ -37,7 +41,18 @@ def treatment_read(item: Treatment) -> TreatmentAdminRead:
         duration_minutes=item.duration_minutes,
         accent=item.accent,
         active=item.active,
+        image_version=item.image_version,
     )
+
+
+def set_uploaded_image(item: StoredImage, encoded: str | None) -> None:
+    if encoded is None:
+        return
+    try:
+        item.image_data = normalize_image_upload(encoded)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    item.image_version = uuid4().hex
 
 
 def apply_fields(
@@ -72,11 +87,12 @@ def all_treatments(_: Administrator, session: DatabaseSession) -> list[Treatment
 
 @router.post("/treatments", response_model=TreatmentAdminRead, status_code=status.HTTP_201_CREATED)
 def create_treatment(
-    data: TreatmentInput,
+    data: TreatmentCreate,
     _: Administrator,
     session: DatabaseSession,
 ) -> TreatmentAdminRead:
-    item = Treatment(**data.model_dump())
+    item = Treatment(**data.model_dump(exclude={"image_base64"}))
+    set_uploaded_image(item, data.image_base64)
     session.add(item)
     session.commit()
     return treatment_read(item)
@@ -92,7 +108,8 @@ def update_treatment(
     item = session.get(Treatment, treatment_id)
     if item is None:
         raise HTTPException(404, "Treatment not found")
-    apply_fields(item, data)
+    set_uploaded_image(item, data.image_base64)
+    apply_fields(item, data, {"image_base64"})
     session.commit()
     return treatment_read(item)
 
@@ -111,9 +128,31 @@ def archive_treatment(
     return treatment_read(item)
 
 
+@router.delete(
+    "/treatments/{treatment_id}/permanent",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Permanently delete a treatment",
+)
+def delete_treatment(
+    treatment_id: int, _: Administrator, session: DatabaseSession
+) -> None:
+    item = session.get(Treatment, treatment_id)
+    if item is None:
+        raise HTTPException(404, "Treatment not found")
+    session.delete(item)
+    try:
+        session.commit()
+    except IntegrityError as exc:
+        session.rollback()
+        raise HTTPException(
+            409, "הטיפול מקושר לנתוני עבר ולכן אי אפשר למחוק אותו. אפשר להסתיר אותו מהאתר."
+        ) from exc
+
+
 @router.get("/content", response_model=dict[str, str])
 def all_content(_: Administrator, session: DatabaseSession) -> dict[str, str]:
-    return {item.key: item.value for item in session.scalars(select(SiteContent))}
+    items = session.scalars(select(SiteContent).where(SiteContent.key != TREATMENT_CATALOG_INITIALIZED))
+    return {item.key: item.value for item in items}
 
 
 def normalize_hero_video_url(value: str) -> str:
@@ -184,15 +223,16 @@ def all_equipment(_: Administrator, session: DatabaseSession) -> list[EquipmentR
 
 @router.post("/equipment", response_model=EquipmentRead, status_code=status.HTTP_201_CREATED)
 def create_equipment(
-    data: EquipmentInput,
+    data: EquipmentCreate,
     _: Administrator,
     session: DatabaseSession,
 ) -> EquipmentRead:
     treatments = resolve_treatments(session, data.treatment_ids)
     item = Equipment(
-        **data.model_dump(exclude={"treatment_ids"}),
+        **data.model_dump(exclude={"treatment_ids", "image_base64"}),
         treatments=treatments,
     )
+    set_uploaded_image(item, data.image_base64)
     session.add(item)
     session.commit()
     return equipment_read(item)
@@ -214,7 +254,8 @@ def update_equipment(
         raise HTTPException(404, "Equipment not found")
     if data.treatment_ids is not None:
         item.treatments = resolve_treatments(session, data.treatment_ids)
-    apply_fields(item, data, {"treatment_ids"})
+    set_uploaded_image(item, data.image_base64)
+    apply_fields(item, data, {"treatment_ids", "image_base64"})
     session.commit()
     return equipment_read(item)
 
@@ -249,11 +290,12 @@ def all_team(_: Administrator, session: DatabaseSession) -> list[TeamMemberRead]
 
 @router.post("/team", response_model=TeamMemberRead, status_code=status.HTTP_201_CREATED)
 def create_team_member(
-    data: TeamMemberInput,
+    data: TeamMemberCreate,
     _: Administrator,
     session: DatabaseSession,
 ) -> TeamMemberRead:
-    item = TeamMember(**data.model_dump())
+    item = TeamMember(**data.model_dump(exclude={"image_base64"}))
+    set_uploaded_image(item, data.image_base64)
     session.add(item)
     session.commit()
     return TeamMemberRead.model_validate(item)
@@ -271,7 +313,8 @@ def update_team_member(
         raise HTTPException(404, "Team member not found")
     if item.pinned_order is not None and (data.active is False or data.featured is False):
         raise HTTPException(409, "הפרופיל הזה קבוע בראש אזור הצוות.")
-    apply_fields(item, data)
+    set_uploaded_image(item, data.image_base64)
+    apply_fields(item, data, {"image_base64"})
     session.commit()
     return TeamMemberRead.model_validate(item)
 
@@ -286,7 +329,7 @@ def archive_team_member(
     if item is None:
         raise HTTPException(404, "Team member not found")
     if item.pinned_order is not None:
-        raise HTTPException(409, "אי אפשר להעביר פרופיל קבוע לארכיון.")
+        raise HTTPException(409, "אי אפשר להסתיר פרופיל קבוע.")
     item.active = False
     session.commit()
     return TeamMemberRead.model_validate(item)

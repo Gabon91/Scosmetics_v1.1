@@ -1,14 +1,23 @@
+from base64 import b64encode
+from datetime import date
+from io import BytesIO
 from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import delete
+from PIL import Image
+from sqlalchemy import create_engine, delete, select
+from sqlalchemy.orm import Session
 
 from app.core.security import hash_password
 from app.core.tokens import issue_token_pair
+from app.db.seed import seed_treatments
 from app.db.session import SessionLocal
 from app.main import app
+from app.models.site import SiteContent
+from app.models.treatment import Treatment
 from app.models.user import User, UserRole
+from app.models.waitlist import WaitlistEntry
 
 PASSWORD = "StrongPassword123!"
 
@@ -128,6 +137,167 @@ def test_admin_can_create_and_edit_treatment_without_price(cms_context) -> None:
     assert updated.status_code == 200
     assert updated.json()["duration_minutes"] == 45
     assert "price" not in updated.json()
+
+
+def test_treatment_image_can_be_uploaded_replaced_hidden_and_deleted(cms_context) -> None:
+    client, context = cms_context
+    token = issue_token_pair(context["admin_id"], UserRole.ADMIN).access_token
+    headers = {"Authorization": f"Bearer {token}"}
+    cms_path = "/api/v1/cms/treatments"
+    public_path = "/api/v1/treatments"
+
+    def png(color: str) -> str:
+        with Image.new("RGB", (20, 10), color) as image, BytesIO() as output:
+            image.save(output, "PNG")
+            return b64encode(output.getvalue()).decode("ascii")
+
+    data = {
+        "name": "Treatment with an image", "category": "Test category",
+        "description": "Test description", "duration_minutes": 30,
+        "image_base64": png("red"),
+    }
+    assert client.post(cms_path, json=data).status_code == 401
+    created = client.post(cms_path, headers=headers, json=data)
+    assert created.status_code == 201
+    treatment_id = created.json()["id"]
+    version = created.json()["image_version"]
+    image_path = f"{public_path}/{treatment_id}/image/{version}"
+    image = client.get(image_path)
+    assert image.status_code == 200
+    assert image.headers["content-type"] == "image/webp"
+    assert image.headers["x-content-type-options"] == "nosniff"
+    with Image.open(BytesIO(image.content)) as stored:
+        assert stored.size == (20, 10)
+    public_record = next(item for item in client.get(public_path).json() if item["id"] == treatment_id)
+    assert public_record["image_version"] == version
+    assert "image_data" not in public_record
+
+    treatment_path = f"{cms_path}/{treatment_id}"
+    rejected = client.patch(treatment_path, headers=headers, json={
+        "image_base64": b64encode(b"<svg/>").decode("ascii"), "name": "Do not save",
+    })
+    assert rejected.status_code == 422
+    assert client.get(image_path).content == image.content
+    assert next(item for item in client.get(cms_path, headers=headers).json()
+                if item["id"] == treatment_id)["name"] == data["name"]
+
+    replaced = client.patch(treatment_path, headers=headers, json={"image_base64": png("blue")})
+    assert replaced.status_code == 200
+    updated_path = f"{public_path}/{treatment_id}/image/{replaced.json()['image_version']}"
+    assert client.get(image_path).status_code == 404
+    assert client.get(updated_path).content != image.content
+    assert client.patch(treatment_path, headers=headers, json={"active": False}).status_code == 200
+    assert client.get(updated_path).status_code == 404
+    assert client.patch(treatment_path, headers=headers, json={"active": True}).status_code == 200
+    assert client.get(updated_path).status_code == 200
+    assert client.delete(f"{treatment_path}/permanent").status_code == 401
+    assert client.delete(f"{treatment_path}/permanent", headers=headers).status_code == 204
+    assert client.get(updated_path).status_code == 404
+    assert all(item["id"] != treatment_id for item in client.get(cms_path, headers=headers).json())
+
+
+def test_deleting_treatment_linked_to_history_allows_hiding(cms_context) -> None:
+    client, context = cms_context
+    token = issue_token_pair(context["admin_id"], UserRole.ADMIN).access_token
+    headers = {"Authorization": f"Bearer {token}"}
+    created = client.post("/api/v1/cms/treatments", headers=headers, json={
+        "name": "Historical treatment", "category": "Test category",
+        "description": "Test description", "duration_minutes": 30,
+    })
+    assert created.status_code == 201
+    treatment_id = created.json()["id"]
+    path = f"/api/v1/cms/treatments/{treatment_id}"
+    with SessionLocal() as session:
+        session.add(WaitlistEntry(
+            user_id=context["customer_id"], treatment_id=treatment_id, preferred_date=date(2026, 1, 1)
+        ))
+        session.commit()
+    try:
+        assert client.delete(f"{path}/permanent", headers=headers).status_code == 409
+        assert client.patch(path, headers=headers, json={"active": False}).json()["active"] is False
+    finally:
+        with SessionLocal() as session:
+            session.execute(delete(WaitlistEntry).where(WaitlistEntry.treatment_id == treatment_id))
+            session.commit()
+        assert client.delete(f"{path}/permanent", headers=headers).status_code == 204
+
+
+def test_empty_treatment_catalog_stays_empty_after_initialization() -> None:
+    engine = create_engine("sqlite://")
+    try:
+        SiteContent.__table__.create(engine)
+        Treatment.__table__.create(engine)
+        with Session(engine) as session:
+            seed_treatments(session)
+            assert session.scalar(select(Treatment.id).limit(1)) is not None
+            session.execute(delete(Treatment))
+            session.commit()
+            seed_treatments(session)
+            assert session.scalar(select(Treatment.id).limit(1)) is None
+    finally:
+        engine.dispose()
+
+
+@pytest.mark.parametrize(("collection", "details"), [
+    ("equipment", {"manufacturer": "Test manufacturer"}),
+    ("team", {"title": "Test therapist"}),
+])
+def test_site_cards_keep_legacy_images_and_can_replace_uploads(cms_context, collection, details) -> None:
+    client, context = cms_context
+    token = issue_token_pair(context["admin_id"], UserRole.ADMIN).access_token
+    headers = {"Authorization": f"Bearer {token}"}
+    cms_path = f"/api/v1/cms/{collection}"
+
+    def png(color: str) -> str:
+        with Image.new("RGB", (20, 10), color) as image, BytesIO() as output:
+            image.save(output, "PNG")
+            return b64encode(output.getvalue()).decode("ascii")
+
+    created = client.post(cms_path, headers=headers, json={
+        **details, "name": f"Test {collection}", "description": "Test card description",
+        "image_url": "/images/legacy.png",
+    })
+    assert created.status_code == 201
+    legacy = created.json()
+    item_id = legacy["id"]
+    assert legacy["image_version"] is None
+    assert legacy["image_url"] == "/images/legacy.png"
+    item_path = f"{cms_path}/{item_id}"
+
+    uploaded = client.patch(item_path, headers=headers, json={"image_base64": png("red")})
+    assert uploaded.status_code == 200
+    version = uploaded.json()["image_version"]
+    public_card = next(item for item in client.get(f"/api/v1/site/{collection}").json()
+                       if item["id"] == item_id)
+    assert public_card["image_version"] == version
+    image_path = f"/api/v1/site/images/{collection}/{item_id}/{version}"
+    original = client.get(image_path)
+    assert original.status_code == 200
+    assert original.headers["content-type"] == "image/webp"
+
+    rejected = client.patch(item_path, headers=headers, json={"image_base64": "invalid"})
+    assert rejected.status_code == 422
+    assert client.get(image_path).content == original.content
+
+    updated = client.patch(item_path, headers=headers, json={"image_base64": png("blue")})
+    assert updated.status_code == 200
+    replacement = updated.json()["image_version"]
+    assert replacement != version
+    assert client.get(image_path).status_code == 404
+    replacement_path = f"/api/v1/site/images/{collection}/{item_id}/{replacement}"
+    assert client.get(replacement_path).content != original.content
+    assert client.patch(item_path, headers=headers, json={"active": False}).status_code == 200
+    assert client.get(replacement_path).status_code == 404
+
+    new = client.post(cms_path, headers=headers, json={
+        **details, "name": f"New {collection}", "description": "An uploaded image",
+        "image_base64": png("purple"),
+    })
+    assert new.status_code == 201
+    new_card = new.json()
+    new_image = f"/api/v1/site/images/{collection}/{new_card['id']}/{new_card['image_version']}"
+    assert client.get(new_image).status_code == 200
+    assert client.patch(f"{cms_path}/{new_card['id']}", headers=headers, json={"active": False}).status_code == 200
 
 
 def test_team_deletion_protects_pinned_profiles(cms_context) -> None:

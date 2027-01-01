@@ -53,6 +53,9 @@
 .cmsForm label { display: grid; align-content: start; gap: 7px; font-size: 14px; font-weight: 600; }
 .cmsForm input, .cmsForm textarea, .cmsForm select { width: 100%; min-height: 43px; border: 1px solid var(--line); border-radius: 9px; background: var(--white); padding: 9px 11px; }
 .cmsForm input:focus, .cmsForm textarea:focus, .cmsForm select:focus { outline: 2px solid var(--pink-strong); outline-offset: 2px; }
+.cmsForm input[type="file"] { min-width: 0; }
+.cmsForm input[type="file"]::file-selector-button { border: 1px solid var(--pink-powder); border-radius: 8px; background: var(--pink-light); color: var(--ink); padding: 5px 10px; margin-inline-end: 10px; cursor: pointer; }
+.cmsForm label small { color: var(--muted); font-weight: 400; }
 .cmsForm textarea { min-height: 88px; resize: vertical; }
 .cmsForm .wide, .cmsForm fieldset, .formActions { grid-column: 1 / -1; }
 .cmsForm fieldset { border: 1px solid var(--line); border-radius: 9px; padding: 10px 13px; }

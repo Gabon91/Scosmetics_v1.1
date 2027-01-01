@@ -5,7 +5,10 @@ export type Treatment = {
   description: string;
   duration_minutes: number;
   accent: "light-pink" | "powder-pink" | "strong-pink" | string;
+  image_version?: string | null;
 };
+
+export const treatmentsApiUrl = `${process.env.API_BASE_URL ?? "http://127.0.0.1:8004/api/v1"}/treatments`;
 
 const fallbackTreatments: Treatment[] = [
   {
@@ -35,10 +38,8 @@ const fallbackTreatments: Treatment[] = [
 ];
 
 export async function getTreatments(): Promise<Treatment[]> {
-  const apiBaseUrl = process.env.API_BASE_URL ?? "http://127.0.0.1:8004/api/v1";
-
   try {
-    const response = await fetch(`${apiBaseUrl}/treatments`, {
+    const response = await fetch(treatmentsApiUrl, {
       cache: "no-store",
       signal: AbortSignal.timeout(1200),
     });

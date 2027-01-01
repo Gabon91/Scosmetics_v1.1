@@ -2,9 +2,10 @@ from sqlalchemy import Boolean, CheckConstraint, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
+from app.models.image_upload import StoredImage
 
 
-class Treatment(Base):
+class Treatment(StoredImage, Base):
     __tablename__ = "treatments"
     __table_args__ = (
         CheckConstraint(

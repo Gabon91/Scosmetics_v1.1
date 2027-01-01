@@ -26,7 +26,9 @@ export function TreatmentsSection({ treatments, content }: TreatmentsSectionProp
 
       <div className={styles.treatmentGrid}>
         {treatments.map((treatment, index) => {
-          const imageSrc = treatmentImages[treatment.name] ?? "/images/logo-scosmetics.png";
+          const imageSrc = treatment.image_version
+            ? `/treatment-images/${treatment.id}/${treatment.image_version}`
+            : treatmentImages[treatment.name] ?? "/images/logo-scosmetics.png";
 
           return (
             <article
@@ -43,6 +45,7 @@ export function TreatmentsSection({ treatments, content }: TreatmentsSectionProp
                   src={imageSrc}
                   alt={`תמונה של ${treatment.name}`}
                   fill
+                  unoptimized={Boolean(treatment.image_version)}
                   sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 33vw"
                 />
               </div>

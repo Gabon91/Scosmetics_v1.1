@@ -1,5 +1,11 @@
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.services.image_uploads import MAX_ENCODED_IMAGE_LENGTH
+
+
+class ImageUploadInput(BaseModel):
+    image_base64: str | None = Field(default=None, min_length=1, max_length=MAX_ENCODED_IMAGE_LENGTH)
+
 
 class ContentUpdate(BaseModel):
     values: dict[str, str] = Field(min_length=1)
@@ -21,7 +27,11 @@ class EquipmentInput(BaseModel):
         return value
 
 
-class EquipmentPatch(BaseModel):
+class EquipmentCreate(EquipmentInput, ImageUploadInput):
+    pass
+
+
+class EquipmentPatch(ImageUploadInput):
     name: str | None = Field(default=None, min_length=2, max_length=120)
     manufacturer: str | None = Field(default=None, max_length=120)
     description: str | None = Field(default=None, min_length=2)
@@ -39,6 +49,7 @@ class EquipmentPatch(BaseModel):
 
 class EquipmentRead(EquipmentInput):
     id: int
+    image_version: str | None = None
 
 
 class TeamMemberInput(BaseModel):
@@ -58,7 +69,11 @@ class TeamMemberInput(BaseModel):
         return value
 
 
-class TeamMemberPatch(BaseModel):
+class TeamMemberCreate(TeamMemberInput, ImageUploadInput):
+    pass
+
+
+class TeamMemberPatch(ImageUploadInput):
     name: str | None = Field(default=None, min_length=2, max_length=120)
     title: str | None = Field(default=None, min_length=2, max_length=160)
     description: str | None = Field(default=None, min_length=2, max_length=4000)
@@ -78,4 +93,5 @@ class TeamMemberPatch(BaseModel):
 class TeamMemberRead(TeamMemberInput):
     id: int
     pinned_order: int | None
+    image_version: str | None = None
     model_config = ConfigDict(from_attributes=True)

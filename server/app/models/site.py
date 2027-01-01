@@ -2,6 +2,7 @@ from sqlalchemy import Boolean, Column, ForeignKey, Integer, String, Table, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.base import Base
+from app.models.image_upload import StoredImage
 
 
 class SiteContent(Base):
@@ -19,7 +20,7 @@ equipment_treatments = Table(
 )
 
 
-class Equipment(Base):
+class Equipment(StoredImage, Base):
     __tablename__ = "equipment"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -31,7 +32,7 @@ class Equipment(Base):
     treatments = relationship("Treatment", secondary=equipment_treatments)
 
 
-class TeamMember(Base):
+class TeamMember(StoredImage, Base):
     """Public-facing biography; booking permissions remain on Beautician."""
 
     __tablename__ = "team_members"

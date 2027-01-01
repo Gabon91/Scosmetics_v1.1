@@ -95,6 +95,12 @@ def test_migrations_create_expected_schema_and_can_downgrade() -> None:
         assert "price" not in {
             column["name"] for column in inspector.get_columns("treatments")
         }
+        for table in ("treatments", "equipment", "team_members"):
+            image_columns = {
+                column["name"]: column["nullable"] for column in inspector.get_columns(table)
+                if column["name"] in {"image_version", "image_data"}
+            }
+            assert image_columns == {"image_version": True, "image_data": True}
         assert {
             column["name"]
             for column in inspector.get_columns("appointments")

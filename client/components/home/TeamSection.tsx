@@ -1,5 +1,5 @@
 import Image from "next/image";
-import type { TeamMember } from "@/app/lib/site";
+import { siteImageSrc, type TeamMember } from "@/app/lib/site";
 import styles from "@/app/page.module.css";
 import { ExpandableCard } from "./ExpandableCard";
 
@@ -30,7 +30,7 @@ const therapists = [
   },
 ] as const;
 
-const fallbackFeaturedProfiles = [
+const fallbackFeaturedProfiles: Pick<TeamMember, "id" | "name" | "title" | "description" | "image_url" | "image_version">[] = [
   {
     id: -1,
     name: "סיגל לוי",
@@ -50,19 +50,20 @@ const fallbackFeaturedProfiles = [
 export function TeamSection({ team }: { team: TeamMember[] | null }) {
   const featuredProfiles = team?.filter((member) => member.featured) ?? fallbackFeaturedProfiles;
   const cards = team === null
-    ? therapists.map((member) => ({ ...member, imageSrc: "/images/logo-scosmetics.png" }))
+    ? therapists.map((member) => ({ ...member, imageSrc: "/images/logo-scosmetics.png", uploadedImage: false }))
     : team.filter((member) => !member.featured).map((member) => ({
         name: member.name,
         role: member.title,
         description: member.description,
-        imageSrc: member.image_url || "/images/logo-scosmetics.png",
+        imageSrc: siteImageSrc("team", member),
+        uploadedImage: Boolean(member.image_version),
       }));
 
   return (
     <section className={styles.team} id="team">
       <div className={styles.teamHeading}>
-        <span className={styles.sectionNumber}>הכר את המטפלות</span>
-        <h2>הצוות שמלווה אותך בדרך לעור בריא ומטופח.</h2>
+        <span className={styles.sectionNumber}>הצוות שלנו</span>
+        <h2>מלוות אותך בדרך לעור בריא ומטופח</h2>
       </div>
 
       {featuredProfiles.map((profile, index) => (
@@ -73,7 +74,8 @@ export function TeamSection({ team }: { team: TeamMember[] | null }) {
         >
           <Image
             className={styles.founderImage}
-            src={profile.image_url || "/images/logo-scosmetics.png"}
+            src={siteImageSrc("team", profile)}
+            unoptimized={Boolean(profile.image_version)}
             alt={`תמונה של ${profile.name}`}
             width={1080}
             height={1080}
@@ -95,6 +97,7 @@ export function TeamSection({ team }: { team: TeamMember[] | null }) {
             subtitle={therapist.role}
             description={therapist.description}
             imageSrc={therapist.imageSrc}
+            imageUnoptimized={therapist.uploadedImage}
             imageAlt={`תמונה של ${therapist.name}`}
             readMoreLabel={`קרא עוד על ${therapist.name}`}
             closeLabel={`סגור את המידע על ${therapist.name}`}

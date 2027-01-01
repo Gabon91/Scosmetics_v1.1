@@ -9,6 +9,7 @@ type ExpandableCardProps = {
   subtitle: string;
   description: string;
   imageSrc: string;
+  imageUnoptimized?: boolean;
   imageAlt: string;
   readMoreLabel: string;
   closeLabel: string;
@@ -19,6 +20,7 @@ export function ExpandableCard({
   subtitle,
   description,
   imageSrc,
+  imageUnoptimized,
   imageAlt,
   readMoreLabel,
   closeLabel,
@@ -29,7 +31,7 @@ export function ExpandableCard({
   return (
     <article className={styles.expandableCard}>
       <div className={styles.expandableImageFrame}>
-        <Image className={styles.expandableImage} src={imageSrc} alt={imageAlt} width={1254} height={1254} />
+        <Image className={styles.expandableImage} src={imageSrc} alt={imageAlt} width={1254} height={1254} unoptimized={imageUnoptimized} />
       </div>
       <div className={styles.expandableCardContent}>
         <h3>{title}</h3>
