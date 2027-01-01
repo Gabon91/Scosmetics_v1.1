@@ -1,7 +1,4 @@
-"use client";
-
 import Image from "next/image";
-import { useId, useState } from "react";
 import styles from "@/app/page.module.css";
 
 type ExpandableCardProps = {
@@ -25,9 +22,6 @@ export function ExpandableCard({
   readMoreLabel,
   closeLabel,
 }: ExpandableCardProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
-  const detailsId = `${useId()}-details`;
-
   return (
     <article className={styles.expandableCard}>
       <div className={styles.expandableImageFrame}>
@@ -36,19 +30,14 @@ export function ExpandableCard({
       <div className={styles.expandableCardContent}>
         <h3>{title}</h3>
         <p className={styles.expandableSubtitle}>{subtitle}</p>
-        <button
-          className={styles.readMoreButton}
-          type="button"
-          aria-expanded={isExpanded}
-          aria-controls={detailsId}
-          onClick={() => setIsExpanded((current) => !current)}
-        >
-          {isExpanded ? closeLabel : readMoreLabel}
-          <span className={styles.readMoreIcon} data-expanded={isExpanded} aria-hidden="true">↓</span>
-        </button>
-        <div className={styles.expandableDetails} data-expanded={isExpanded} id={detailsId} aria-hidden={!isExpanded}>
+        <details className={styles.expandableDetails}>
+          <summary className={styles.readMoreButton}>
+            <span className={styles.readMoreLabel}>{readMoreLabel}</span>
+            <span className={styles.closeDetailsLabel}>{closeLabel}</span>
+            <span className={styles.readMoreIcon} aria-hidden="true">↓</span>
+          </summary>
           <div className={styles.expandableDetailsInner}><p>{description}</p></div>
-        </div>
+        </details>
       </div>
     </article>
   );
